@@ -1,0 +1,2037 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EngMec · Manual Técnico Digital</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f1419">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="EngMec">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root{
+  --bg:#0f1419; --bg2:#161c24; --panel:#1c2430; --panel2:#232d3b;
+  --line:#2c3847; --txt:#e6edf3; --txt2:#9aa7b4; --txt3:#6b7785;
+  --accent:#3b9eff; --accent2:#2563eb; --ok:#34d399; --warn:#fbbf24; --bad:#f87171;
+  --radius:10px; --mono:"SF Mono",ui-monospace,"Cascadia Code",Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--txt);font-family:var(--sans);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+button{font-family:inherit;cursor:pointer}
+code,.mono{font-family:var(--mono)}
+
+/* layout */
+.app{display:flex;min-height:100vh}
+.sidebar{width:248px;background:var(--bg2);border-right:1px solid var(--line);padding:0;position:fixed;top:0;bottom:0;left:0;overflow-y:auto;z-index:40;transition:transform .2s}
+.brand{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.brand .logo{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:15px}
+.brand h1{font-size:16px;font-weight:650;letter-spacing:-.2px}
+.brand small{display:block;color:var(--txt3);font-size:11px;font-weight:400}
+.nav{padding:10px 0 40px}
+.nav .grp{padding:14px 20px 5px;color:var(--txt3);font-size:11px;text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.nav a{display:flex;align-items:center;gap:10px;padding:8px 20px;color:var(--txt2);font-size:14px;border-left:2px solid transparent}
+.nav a:hover{background:var(--panel);color:var(--txt);text-decoration:none}
+.nav a.active{background:var(--panel);color:var(--accent);border-left-color:var(--accent)}
+.nav a .ic{width:17px;text-align:center;opacity:.9}
+
+.main{flex:1;margin-left:248px;min-width:0}
+.topbar{position:sticky;top:0;background:rgba(15,20,25,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:12px 24px;display:flex;align-items:center;gap:14px;z-index:30}
+.menubtn{display:none;background:var(--panel);border:1px solid var(--line);color:var(--txt);border-radius:8px;width:38px;height:38px;font-size:18px}
+.search{flex:1;max-width:620px;position:relative}
+.search input{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:10px 14px 10px 38px;color:var(--txt);font-size:14px;outline:none}
+.search input:focus{border-color:var(--accent)}
+.search .si{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--txt3)}
+.search-res{position:absolute;top:46px;left:0;right:0;background:var(--panel2);border:1px solid var(--line);border-radius:10px;max-height:60vh;overflow-y:auto;box-shadow:0 12px 40px rgba(0,0,0,.5);display:none}
+.search-res.open{display:block}
+.search-res .r{padding:10px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+.search-res .r:hover{background:var(--panel)}
+.search-res .r .t{font-size:14px;font-weight:550}
+.search-res .r .c{font-size:12px;color:var(--txt3)}
+.search-res .r .tag{font-size:10px;color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+.content{padding:26px 28px 80px;max-width:1080px}
+
+.page{display:none}
+.page.active{display:block}
+h2.pt{font-size:24px;font-weight:680;letter-spacing:-.4px;margin-bottom:4px}
+.sub{color:var(--txt2);margin-bottom:22px;font-size:14px}
+h3.sec{font-size:16px;font-weight:620;margin:26px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line)}
+
+/* cards grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;cursor:pointer;transition:border-color .15s,transform .1s}
+.card:hover{border-color:var(--accent);transform:translateY(-1px)}
+.card .ci{font-size:22px;margin-bottom:8px}
+.card h4{font-size:15px;font-weight:600;margin-bottom:3px}
+.card p{font-size:12.5px;color:var(--txt3)}
+
+/* generic panels */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:16px}
+.note{font-size:12.5px;padding:10px 13px;border-radius:8px;border:1px solid var(--line);background:var(--bg2);color:var(--txt2);margin:10px 0}
+.note.warn{border-color:#5a4a1a;background:#241e0d;color:#e9d9a8}
+.note.info{border-color:#1d3a57;background:#0e1d2e;color:#a9cdee}
+.badge{display:inline-block;font-size:10.5px;padding:2px 7px;border-radius:5px;font-weight:600;letter-spacing:.02em}
+.b-of{background:#0e2a1b;color:var(--ok);border:1px solid #1d5038}
+.b-ind{background:#2a2410;color:var(--warn);border:1px solid #574a1a}
+.b-nc{background:#2a1313;color:var(--bad);border:1px solid #582020}
+
+/* tables */
+table.tbl{width:100%;border-collapse:collapse;font-size:13.5px;margin:6px 0}
+table.tbl th,table.tbl td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--line)}
+table.tbl th{color:var(--txt3);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.03em;position:sticky;top:0;background:var(--panel)}
+table.tbl tr:hover td{background:var(--bg2)}
+table.tbl td.mono{font-family:var(--mono);font-size:13px}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius)}
+.tbl-wrap table.tbl{margin:0}
+.tbl-wrap table.tbl th:first-child,.tbl-wrap table.tbl td:first-child{padding-left:16px}
+
+.filterbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.filterbar input,.filterbar select{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 11px;color:var(--txt);font-size:13px;outline:none}
+.filterbar input:focus,.filterbar select:focus{border-color:var(--accent)}
+
+/* calculator */
+.calc-grid{display:grid;grid-template-columns:320px 1fr;gap:20px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12.5px;color:var(--txt2);margin-bottom:5px;font-weight:550}
+.field input,.field select{width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;color:var(--txt);font-size:14px;outline:none;font-family:var(--mono)}
+.field input:focus,.field select:focus{border-color:var(--accent)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{background:var(--accent2);color:#fff;border:none;border-radius:8px;padding:11px 16px;font-size:14px;font-weight:600;width:100%}
+.btn:hover{background:var(--accent)}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--txt2)}
+.btn.ghost:hover{background:var(--panel);color:var(--txt)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{font-size:12px;padding:5px 10px;background:var(--bg2);border:1px solid var(--line);border-radius:20px;color:var(--txt2)}
+.chip:hover{border-color:var(--accent);color:var(--txt)}
+
+.result-box{background:var(--bg2);border:1px solid var(--line);border-radius:var(--radius);padding:18px;min-height:200px}
+.res-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.res-head .ft{font-size:20px;font-weight:700;font-family:var(--mono)}
+.res-type{font-size:13px;padding:5px 12px;border-radius:7px;font-weight:650}
+.rt-folga{background:#0e2433;color:#6fc3ff;border:1px solid #1d4a6b}
+.rt-aperto{background:#2a1515;color:#ff9b9b;border:1px solid #5a2525}
+.rt-incerto{background:#2a2410;color:#ffd97a;border:1px solid #574a1a}
+.res-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.res-col h5{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--txt3);margin-bottom:8px}
+.kv{display:flex;justify-content:space-between;font-size:13.5px;padding:4px 0;border-bottom:1px dotted var(--line)}
+.kv .k{color:var(--txt2)}
+.kv .v{font-family:var(--mono);font-weight:550}
+.fit-summary{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:4px}
+.fit-summary .fs{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.fit-summary .fs .lab{font-size:11px;color:var(--txt3);text-transform:uppercase}
+.fit-summary .fs .val{font-family:var(--mono);font-size:17px;font-weight:600;margin-top:2px}
+svg.zone{width:100%;height:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px;margin-top:14px}
+
+.fav-btn{background:transparent;border:1px solid var(--line);color:var(--txt3);border-radius:7px;width:34px;height:34px;font-size:15px}
+.fav-btn.on{color:var(--warn);border-color:#574a1a}
+
+.empty{color:var(--txt3);text-align:center;padding:40px 20px;font-size:14px}
+.hist-item{display:flex;align-items:center;justify-content:space-between;padding:10px 13px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px;font-size:13.5px}
+.hist-item:hover{border-color:var(--accent)}
+.hist-item .meta{color:var(--txt3);font-size:12px}
+
+/* gdt */
+.gdt-sym{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border:1.5px solid var(--txt);border-radius:5px;font-size:18px}
+.conv-grid{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:end}
+.conv-grid .eq{font-size:20px;color:var(--txt3);padding-bottom:10px}
+
+footer{border-top:1px solid var(--line);padding:18px 28px;color:var(--txt3);font-size:12px;margin-left:248px}
+
+@media(max-width:860px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .main,footer{margin-left:0}
+  .menubtn{display:block}
+  .calc-grid{grid-template-columns:1fr}
+  .res-cols{grid-template-columns:1fr}
+  .content{padding:18px 16px 60px}
+}
+.backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:35}
+.backdrop.open{display:block}
+
+/* ---- refresh visual: centragem, cor e ilustrações ---- */
+.content{margin-left:auto;margin-right:auto}
+.card{background:linear-gradient(160deg,var(--panel),var(--bg2));position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--cc,var(--accent))}
+.card:hover{border-color:var(--cc,var(--accent));box-shadow:0 8px 26px -10px var(--cc,var(--accent))}
+.ic-tile{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:21px;margin-bottom:11px;background:color-mix(in srgb,var(--cc,var(--accent)) 20%, transparent);color:var(--cc,var(--accent));border:1px solid color-mix(in srgb,var(--cc,var(--accent)) 35%, transparent)}
+h3.sec{border-left:4px solid var(--accent);padding-left:12px;border-bottom:1px solid var(--line)}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:20px;border-radius:16px;padding:26px 28px;margin-bottom:22px;
+  background:radial-gradient(120% 140% at 0% 0%,rgba(59,158,255,.28),transparent 55%),radial-gradient(120% 160% at 100% 100%,rgba(167,139,250,.26),transparent 55%),linear-gradient(135deg,#182234,#1a1530);
+  border:1px solid #2f3b52;overflow:hidden}
+.hero h2{font-size:25px;font-weight:720;letter-spacing:-.5px;margin-bottom:6px;background:linear-gradient(90deg,#9cd0ff,#c4b5fd);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{color:#aab8c8;font-size:14px;max-width:460px}
+.hero svg{flex-shrink:0}
+.pill{display:inline-flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.pill span{font-size:11px;padding:4px 10px;border-radius:20px;background:rgba(255,255,255,.06);border:1px solid #33425a;color:#b7c4d4}
+@media(max-width:620px){.hero svg{display:none}}
+/* ---- Lote 1: ordenação, cópia, contagem ---- */
+table.tbl th.srt{cursor:pointer;user-select:none;white-space:nowrap}
+table.tbl th.srt:hover{color:var(--txt)}
+table.tbl th .ar{opacity:.7;font-size:9px;margin-left:4px}
+table.tbl tbody tr{cursor:pointer}
+table.tbl tr.sel td{background:rgba(59,158,255,.14)!important;box-shadow:inset 3px 0 0 var(--accent)}
+.count-tag{font-size:12.5px;color:var(--txt3);margin:0 0 10px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--panel2);border:1px solid var(--line);color:var(--txt);padding:10px 16px;border-radius:10px;font-size:13.5px;box-shadow:0 8px 30px rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:80}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.modal-back{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:60;align-items:flex-start;justify-content:center;padding:40px 16px;overflow-y:auto}
+.modal-back.open{display:flex}
+.modal{background:var(--panel);border:1px solid var(--line);border-radius:14px;max-width:680px;width:100%;padding:0;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.modal .mh{display:flex;align-items:start;justify-content:space-between;gap:12px;padding:20px 22px 14px;border-bottom:1px solid var(--line)}
+.modal .mh .mono{font-size:20px;font-weight:700}
+.modal .mh .mt{color:var(--txt2);font-size:13.5px;margin-top:2px}
+.modal .mbody{padding:18px 22px 22px}
+.modal .close{background:var(--bg2);border:1px solid var(--line);color:var(--txt2);border-radius:8px;width:34px;height:34px;font-size:16px;flex-shrink:0}
+.modal h5.ml{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--txt3);margin:16px 0 7px}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="logo">EM</div>
+      <div><h1>EngMec</h1><small>Manual técnico digital</small></div>
+    </div>
+    <nav class="nav" id="nav">
+      <div class="grp">Geral</div>
+      <a data-page="home" class="active"><span class="ic">▣</span> Início</a>
+      <a data-page="favoritos"><span class="ic">★</span> Favoritos</a>
+      <a data-page="historico"><span class="ic">◷</span> Histórico</a>
+      <div class="grp">Consulta</div>
+      <a data-page="normas"><span class="ic">§</span> Normas técnicas</a>
+      <a data-page="guia"><span class="ic">▤</span> Guia de Normas (QA)</a>
+      <a data-page="calc"><span class="ic">∅</span> ISO</a>
+      <a data-page="gdt"><span class="ic">⌖</span> Tolerâncias geom. (GD&amp;T)</a>
+      <a data-page="materiais"><span class="ic">⬡</span> Materiais</a>
+      <a data-page="elementos"><span class="ic">⚙</span> Elementos de máquinas</a>
+      <a data-page="perfis"><span class="ic">⌶</span> Perfis normalizados</a>
+      <a data-page="processos"><span class="ic">◈</span> Processos de fabrico</a>
+      <a data-page="formulas"><span class="ic">ƒ</span> Fórmulas</a>
+      <div class="grp">Ferramentas</div>
+      <a data-page="calcs"><span class="ic">∑</span> Calculadoras</a>
+      <a data-page="conversor"><span class="ic">⇄</span> Conversor de unidades</a>
+      <a data-page="sobre"><span class="ic">ⓘ</span> Sobre / Fontes</a>
+    </nav>
+  </aside>
+  <div class="backdrop" id="backdrop"></div>
+  <div class="modal-back" id="modalBack"><div class="modal" id="modalBox"></div></div>
+  <div class="toast" id="toast"></div>
+
+  <div class="main">
+    <div class="topbar">
+      <button class="menubtn" id="menubtn">☰</button>
+      <div class="search">
+        <span class="si">⌕</span>
+        <input id="gsearch" placeholder="Pesquisar norma, material, símbolo, fórmula…" autocomplete="off">
+        <div class="search-res" id="gsres"></div>
+      </div>
+    </div>
+    <div class="content">
+
+      <!-- HOME -->
+      <section class="page active" id="page-home">
+        <div class="hero">
+          <div class="hero-txt">
+            <h2>Manual Técnico de Engenharia Mecânica</h2>
+            <p>Consulta rápida de normas, tolerâncias, materiais, processos e calculadoras — tudo num só sítio, offline.</p>
+            <div class="pill"><span>ISO · EN · DIN</span><span>Calculadora ISO 286</span><span>16 calculadoras</span><span>Materiais &amp; corte</span></div>
+          </div>
+          <svg width="190" height="150" viewBox="0 0 190 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="64" cy="86" r="40" stroke="#3b9eff" stroke-width="13" stroke-dasharray="11 9"/>
+            <circle cx="64" cy="86" r="26" stroke="#3b9eff" stroke-width="3"/>
+            <circle cx="64" cy="86" r="9" fill="#3b9eff"/>
+            <circle cx="130" cy="52" r="28" stroke="#a78bfa" stroke-width="11" stroke-dasharray="9 8"/>
+            <circle cx="130" cy="52" r="16" stroke="#a78bfa" stroke-width="3"/>
+            <circle cx="130" cy="52" r="6" fill="#a78bfa"/>
+          </svg>
+        </div>
+        <div class="note info">Ferramenta funcional e offline. Dados oficiais calculados por fórmula (ISO 286-1); valores de materiais e corte reescritos de referência de oficina, marcados como <b>indicativos</b>. Confirmar edições das normas nas fontes oficiais.</div>
+        <h3 class="sec">Categorias</h3>
+        <div class="grid" id="homeGrid"></div>
+      </section>
+
+      <!-- CALC -->
+      <section class="page" id="page-calc">
+        <h2 class="pt">Cálculo e validação ISO</h2>
+        <p class="sub">Ferramentas de tolerâncias e ajustamentos pelas normas ISO. Escolhe a norma.</p>
+        <div class="field" style="max-width:420px">
+          <label>Norma</label>
+          <select id="isoTool"><option value="286">ISO 286 — Ajustamentos furo/veio</option><option value="2768">ISO 2768 — Tolerâncias gerais</option></select>
+        </div>
+
+        <div id="iso2768" style="display:none">
+          <div class="note info">Tolerâncias gerais ISO 2768-1 para cotas <b>sem</b> tolerância indicada. Escolhe a classe e a cota; opcionalmente valida uma medida real (passa/não passa).</div>
+          <div class="calc-grid">
+            <div class="panel">
+              <div class="field"><label>Dimensão nominal (mm)</label><input id="g2Nom" type="number" value="50" step="0.1"></div>
+              <div class="field"><label>Classe de tolerância</label><select id="g2Cls"><option value="f">f — fina</option><option value="m" selected>m — média</option><option value="c">c — grosseira</option><option value="v">v — muito grosseira</option></select></div>
+              <div class="field"><label>Medida real (opcional, mm)</label><input id="g2Real" type="number" step="0.001" placeholder="para validar"></div>
+            </div>
+            <div class="result-box" id="g2Out"></div>
+          </div>
+        </div>
+
+        <div id="iso286">
+        <div class="note warn"><b>Rigor:</b> valores <b>calculados</b> pelas fórmulas da ISO 286-1 (fator <code>i</code>, múltiplos IT e desvios fundamentais), não copiados de tabela. São exatos ao µm na generalidade dos casos; para tamanhos pequenos (&lt;3 mm) e para as letras <code>p</code> e <code>s</code> pode haver diferença de 1–5 µm face à tabela oficial ISO 286-2. <b>Confirmar na ISO 286-2 para aplicações críticas.</b></div>
+        <div class="calc-grid">
+          <div class="panel">
+            <div class="field">
+              <label>Diâmetro nominal (mm) — até 500</label>
+              <input id="cNom" type="number" value="25" min="0.1" max="500" step="0.1">
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label>Furo (letra + IT)</label>
+                <div class="row2" style="gap:6px">
+                  <select id="cHoleL"></select>
+                  <select id="cHoleG"></select>
+                </div>
+              </div>
+              <div class="field">
+                <label>Veio (letra + IT)</label>
+                <div class="row2" style="gap:6px">
+                  <select id="cShaftL"></select>
+                  <select id="cShaftG"></select>
+                </div>
+              </div>
+            </div>
+            <button class="btn" id="cRun">Calcular ajustamento</button>
+            <div style="margin-top:8px;display:flex;gap:8px">
+              <button class="btn ghost" id="cFav" style="width:auto;flex:1">★ Guardar</button>
+            </div>
+            <div style="font-size:12px;color:var(--txt3);margin-top:12px">Ajustamentos comuns:</div>
+            <div class="chips" id="cPresets"></div>
+          </div>
+          <div class="result-box" id="cResult">
+            <div class="empty">Introduz os dados e calcula.</div>
+          </div>
+        </div>
+        </div>
+      </section>
+
+      <!-- NORMAS -->
+      <section class="page" id="page-normas">
+        <h2 class="pt">Normas Técnicas</h2>
+        <p class="sub">ISO, EN, DIN e NP. Designação, aplicação e fonte oficial.</p>
+        <div class="note warn">Os números de norma listados são reais e verificados. A <b>edição/ano em vigor</b> deve ser sempre confirmada na fonte oficial (ISO / CEN / IPQ), pois as normas são revistas periodicamente. Campos marcados <span class="badge b-nc">verificar</span> não estão confirmados.</div>
+        <div class="panel">
+          <h3 class="sec" style="margin-top:0">Tabelas por norma</h3>
+          <div class="filterbar">
+            <select id="tbSel" style="flex:1;min-width:220px"></select>
+            <input id="tbNom" type="number" value="25" min="0.1" max="500" step="0.1" title="Diâmetro nominal (mm)" style="width:130px;font-family:var(--mono);display:none">
+          </div>
+          <div id="tbOut"></div>
+        </div>
+        <div class="filterbar">
+          <input id="nFilter" placeholder="Filtrar normas…" style="flex:1;min-width:180px">
+          <select id="nOrg"><option value="">Todas as entidades</option><option>ISO</option><option>EN</option><option>DIN</option><option>NP</option></select>
+          <select id="nCat"><option value="">Todas as áreas</option></select>
+        </div>
+        <div class="count-tag" id="nCount"></div>
+        <div class="tbl-wrap"><table class="tbl" id="nTable"></table></div>
+      </section>
+
+      <!-- GUIA DE NORMAS (QA / Maquinação) -->
+      <section class="page" id="page-guia">
+        <h2 class="pt">Guia de Normas — Maquinação &amp; Controlo de Qualidade</h2>
+        <p class="sub">Normas EN / EN ISO aplicáveis à maquinação e à metrologia/QA na indústria metalomecânica europeia. Tabelas: Norma · Âmbito · Aplicação prática · Valores/Classes críticas.</p>
+        <div class="note warn">Números e âmbitos verificados; edições/anos a confirmar na fonte oficial (ISO / CEN / IPQ). Valores de tolerância e rugosidade são <b>indicativos</b> — os normativos estão nas tabelas das próprias normas. As substituições de normas estão assinaladas.</div>
+        <div class="filterbar">
+          <select id="guiaSel" style="flex:1;min-width:260px"></select>
+          <input id="guiaFilter" placeholder="Filtrar norma…" style="flex:1;min-width:160px">
+        </div>
+        <div class="count-tag" id="guiaCount"></div>
+        <div id="guiaOut"></div>
+      </section>
+
+      <!-- GDT -->
+      <section class="page" id="page-gdt">
+        <h2 class="pt">Tolerâncias Geométricas — GD&amp;T</h2>
+        <p class="sub">Símbolos segundo ISO 1101 (GPS). Significado, aplicação e erros comuns.</p>
+        <div class="tbl-wrap"><table class="tbl" id="gTable"></table></div>
+      </section>
+
+      <!-- MATERIAIS -->
+      <section class="page" id="page-materiais">
+        <h2 class="pt">Materiais de Engenharia</h2>
+        <p class="sub">Aços, alumínios, ligas e plásticos técnicos por designação EN/DIN.</p>
+        <div class="note warn">Propriedades mecânicas marcadas <span class="badge b-ind">indicativo</span> são valores <b>típicos</b> dependentes de dimensão, estado de tratamento e fornecedor. Para dimensionamento usar sempre a ficha do material / norma do produto (ex.: EN 10025, EN 10083).</div>
+        <div class="filterbar">
+          <input id="mFilter" placeholder="Filtrar materiais (C45, 304, S235…)" style="flex:1;min-width:180px">
+          <select id="mFam"><option value="">Todas as famílias</option></select>
+        </div>
+        <div class="count-tag" id="mCount"></div>
+        <div class="grid" id="mGrid"></div>
+      </section>
+
+      <!-- ELEMENTOS -->
+      <section class="page" id="page-elementos">
+        <h2 class="pt">Elementos de Máquinas</h2>
+        <p class="sub">Roscas, fixadores, chavetas, rolamentos e outros elementos normalizados.</p>
+
+        <h3 class="sec">Seletor, esquema e validação de elemento</h3>
+        <div class="calc-grid">
+          <div class="panel">
+            <div class="field"><label>Elemento</label><select id="fastEl">
+              <option value="hex">Parafuso sextavado (ISO 4014)</option>
+              <option value="cil">Parafuso cab. cilíndrica (ISO 4762)</option>
+              <option value="porca">Porca sextavada (ISO 4032)</option>
+              <option value="chaveta">Chaveta paralela (DIN 6885)</option>
+            </select></div>
+            <div class="field"><label>Tamanho</label><select id="fastSize"></select></div>
+            <div class="field" id="fastHoleWrap"><label>ø do furo medido (opcional, mm)</label><input id="fastHole" type="number" step="0.1" placeholder="validar furo de passagem"></div>
+            <button class="btn ghost" id="fastCopy" style="width:auto">⧉ Copiar resumo</button>
+            <div class="note" style="margin-bottom:0;margin-top:12px">Mostra o esquema técnico e as cotas normalizadas do elemento. Nos parafusos, com o ø do furo medido valida se passa e em que série ISO 273 cai.</div>
+          </div>
+          <div class="result-box" id="fastResult"></div>
+        </div>
+
+        <h3 class="sec">Rosca métrica ISO — passo grosso (ISO 261 / ISO 262)</h3>
+        <div class="tbl-wrap"><table class="tbl" id="threadTable"></table></div>
+        <div class="note" style="margin-top:10px">Broca de rosca ≈ ø nominal − passo (regra para rosca métrica de passo grosso). Ex.: M8 (passo 1,25) → broca 6,8 mm.</div>
+        <h3 class="sec">Classes de resistência de parafusos (ISO 898-1)</h3>
+        <div class="tbl-wrap"><table class="tbl" id="boltTable"></table></div>
+        <h3 class="sec">Chavetas paralelas (DIN 6885-1)</h3>
+        <div class="tbl-wrap"><table class="tbl" id="keyTable"></table></div>
+        <div class="note info">Dimensões por faixa de ø do veio. t₁ = profundidade do rasgo no veio; t₂ = profundidade no cubo. Designação: ex.: Chaveta DIN 6885 – A – 12×8×56.</div>
+
+        <h3 class="sec">Parafuso e porca sextavados (ISO 4014/4017 · ISO 4032)</h3>
+        <div class="tbl-wrap"><table class="tbl" id="hexTable"></table></div>
+        <h3 class="sec">Parafuso de cabeça cilíndrica com sext. interior (ISO 4762 / DIN 912)</h3>
+        <div class="tbl-wrap"><table class="tbl" id="shcsTable"></table></div>
+        <h3 class="sec">Furos de passagem (ISO 273)</h3>
+        <div class="tbl-wrap"><table class="tbl" id="clearTable"></table></div>
+        <div class="note info"><b>Para impressão 3D:</b> encaixe de porca (nut trap) ≈ <b>e</b> (entre cantos) + 0,2–0,4 mm de folga · furo de passagem → usar a série <b>média</b> · rebaixo de cabeça cilíndrica ≈ <b>dk</b> + 0,3–0,5 mm · furo para auto-roscante na peça impressa ≈ ø núcleo (d₃) da rosca. Valores ISO confirmados no Mechanical and Metal Trades Handbook.</div>
+      </section>
+
+      <!-- PERFIS NORMALIZADOS -->
+      <section class="page" id="page-perfis">
+        <h2 class="pt">Perfis Normalizados</h2>
+        <p class="sub">Perfis laminados da série normal portuguesa (NP) — massa linear, área e momentos de inércia.</p>
+        <div class="note warn">I (INP) e U (UNP): série normal portuguesa, conferidos com o <b>Manual SN de Perfis</b> (NP 339/338) e DIN 1025/1026. H (HEA/HEB): série europeia de abas largas (DIN 1025 / EN 10365) — não vem do Manual SN, valores verificados em fonte. Ix/Iy = momentos de inércia; Wx/Wy = módulos de flexão. Nos HE, a altura h é a real (ex.: HEA 200 tem h=190 mm). Perfis T e L (cantoneiras) também existem no manual — posso acrescentar.</div>
+        <div class="filterbar">
+          <select id="perfSel" style="flex:1;min-width:220px"></select>
+          <input id="perfFilter" placeholder="Filtrar (ex.: 200)…" style="flex:1;min-width:150px">
+        </div>
+        <div class="count-tag" id="perfCount"></div>
+        <div id="perfDraw" style="margin:0 0 14px;display:flex;justify-content:center"></div>
+        <div class="tbl-wrap"><table class="tbl" id="perfTable"></table></div>
+        <div class="note info">Clica numa linha para copiar o resumo do perfil. Ordena por qualquer coluna (massa, Ix…) clicando no cabeçalho.</div>
+      </section>
+
+      <!-- PROCESSOS -->
+      <section class="page" id="page-processos">
+        <h2 class="pt">Processos de Fabrico</h2>
+        <p class="sub">Maquinagem e conformação. Parâmetros e tolerâncias típicas (indicativos).</p>
+        <div class="note warn">Valores-guia <b>indicativos</b> (ordem de grandeza) compilados e reescritos a partir de referência de oficina. Valores reais dependem de material, ferramenta, máquina e refrigeração — confirmar no catálogo do fabricante da ferramenta.</div>
+
+        <h3 class="sec">Velocidade de corte → rotação</h3>
+        <div class="panel">
+          <div class="filterbar" style="align-items:flex-end">
+            <div><label style="font-size:12px;color:var(--txt2);display:block;margin-bottom:4px">Processo</label><select id="rpmProc"></select></div>
+            <div><label style="font-size:12px;color:var(--txt2);display:block;margin-bottom:4px">Material</label><select id="rpmMat"></select></div>
+            <div><label style="font-size:12px;color:var(--txt2);display:block;margin-bottom:4px">Ferramenta</label><select id="rpmTool"><option value="hss">HSS (aço rápido)</option><option value="mc">Metal duro</option></select></div>
+            <div><label style="font-size:12px;color:var(--txt2);display:block;margin-bottom:4px">Ø (mm)</label><input id="rpmD" type="number" value="20" step="1" style="width:90px;font-family:var(--mono)"></div>
+          </div>
+          <div id="rpmOut"></div>
+          <div class="note" style="margin-bottom:0">n = 1000 · v<sub>c</sub> / (π · Ø). Fórmula exata; a gama de v<sub>c</sub> é indicativa.</div>
+        </div>
+
+        <h3 class="sec">Velocidades de corte v<sub>c</sub> (m/min) — valores-guia</h3>
+        <div id="cutTables"></div>
+
+        <h3 class="sec">Processos — visão geral</h3>
+        <div class="grid" id="procGrid"></div>
+      </section>
+
+      <!-- FORMULAS -->
+      <section class="page" id="page-formulas">
+        <h2 class="pt">Fórmulas e Cálculos</h2>
+        <p class="sub">Consulta rápida: resistência dos materiais, veios, ligações e transmissão.</p>
+        <div class="filterbar"><input id="fFilter" placeholder="Filtrar fórmulas…" style="flex:1"></div>
+        <div id="fList"></div>
+      </section>
+
+      <!-- CONVERSOR -->
+      <section class="page" id="page-conversor">
+        <h2 class="pt">Conversor de Unidades</h2>
+        <p class="sub">Conversões exatas (SI e correntes em engenharia mecânica).</p>
+        <div class="panel">
+          <div class="field" style="max-width:280px">
+            <label>Grandeza</label>
+            <select id="convQty"></select>
+          </div>
+          <div class="conv-grid">
+            <div class="field" style="margin:0">
+              <label>De</label>
+              <input id="convIn" type="number" value="1">
+              <select id="convFrom" style="margin-top:8px"></select>
+            </div>
+            <div class="eq">=</div>
+            <div class="field" style="margin:0">
+              <label>Para</label>
+              <input id="convOut" readonly>
+              <select id="convTo" style="margin-top:8px"></select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CALCULADORAS -->
+      <section class="page" id="page-calcs">
+        <h2 class="pt">Calculadoras</h2>
+        <p class="sub">Ferramentas de cálculo de engenharia. Todas por fórmula; valores de força específica, admissíveis e densidades são indicativos.</p>
+        <div id="calcHub"></div>
+        <div id="calcDetail" style="display:none"></div>
+      </section>
+
+      <!-- FAVORITOS -->
+      <section class="page" id="page-favoritos">
+        <h2 class="pt">Favoritos</h2>
+        <p class="sub">Consultas e cálculos guardados.</p>
+        <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+          <button class="btn ghost" style="width:auto" id="favExport">⤓ Exportar</button>
+          <button class="btn ghost" style="width:auto" id="favImport">⤒ Importar</button>
+          <input type="file" id="favFile" accept="application/json" style="display:none">
+        </div>
+        <div class="note" style="margin-top:0">Como a plataforma é offline, não há sincronização automática entre dispositivos. Exporta para um ficheiro e importa no outro aparelho para levar os teus favoritos contigo.</div>
+        <div id="favList"></div>
+      </section>
+
+      <!-- HISTORICO -->
+      <section class="page" id="page-historico">
+        <h2 class="pt">Histórico</h2>
+        <p class="sub">Últimas consultas nesta sessão.</p>
+        <div style="margin-bottom:12px"><button class="btn ghost" id="histClear" style="width:auto">Limpar histórico</button></div>
+        <div id="histList"></div>
+      </section>
+
+      <!-- SOBRE -->
+      <section class="page" id="page-sobre">
+        <h2 class="pt">Sobre &amp; Fontes</h2>
+        <p class="sub">Rigor técnico e origem da informação.</p>
+        <div class="panel">
+          <h3 class="sec" style="margin-top:0">Como a informação é tratada</h3>
+          <p style="font-size:14px;color:var(--txt2)">A plataforma distingue três níveis: <span class="badge b-of">oficial</span> (fórmulas e definições de norma), <span class="badge b-ind">indicativo</span> (valores típicos de engenharia) e <span class="badge b-nc">verificar</span> (não confirmado nesta versão). Não são reproduzidas integralmente tabelas de normas protegidas por direitos de autor.</p>
+        </div>
+        <div class="panel">
+          <h3 class="sec" style="margin-top:0">Fontes oficiais</h3>
+          <table class="tbl">
+            <tr><td>ISO</td><td><a href="https://www.iso.org" target="_blank" rel="noopener">iso.org</a></td></tr>
+            <tr><td>CEN (normas EN)</td><td><a href="https://www.cencenelec.eu" target="_blank" rel="noopener">cencenelec.eu</a></td></tr>
+            <tr><td>IPQ — Instituto Português da Qualidade (NP)</td><td><a href="https://www.ipq.pt" target="_blank" rel="noopener">ipq.pt</a></td></tr>
+            <tr><td>DIN Media (Beuth)</td><td><a href="https://www.dinmedia.de" target="_blank" rel="noopener">dinmedia.de</a></td></tr>
+            <tr><td>Catálogos de rolamentos</td><td><a href="https://www.skf.com" target="_blank" rel="noopener">SKF</a> · <a href="https://www.schaeffler.com" target="_blank" rel="noopener">FAG/Schaeffler</a></td></tr>
+          </table>
+          <p style="font-size:12.5px;color:var(--txt3);margin-top:12px">Os valores-guia de corte e as propriedades de materiais foram compilados e <b>reescritos</b> a partir de referência técnica de oficina (<i>Mechanical and Metal Trades Handbook</i>, Europa-Lehrmittel) e das normas EN/DIN citadas. Não são reproduzidas tabelas nem textos originais; só dados técnicos, com atribuição à norma do produto quando aplicável.</p>
+        </div>
+        <div class="panel">
+          <h3 class="sec" style="margin-top:0">Autoteste de validação</h3>
+          <p style="font-size:13.5px;color:var(--txt2);margin-bottom:10px">Corre a calculadora contra valores de referência conhecidos da ISO 286-2 (pontos de verificação, não a tabela completa). Se tudo estiver verde, o motor de cálculo está a dar os valores corretos ao µm.</p>
+          <button class="btn" style="width:auto" id="runTests">▶ Correr autoteste</button>
+          <div id="testOut" style="margin-top:14px"></div>
+        </div>
+        <div class="panel">
+          <h3 class="sec" style="margin-top:0">Roadmap</h3>
+          <table class="tbl">
+            <tr><td><b>Fase 1</b> ✓</td><td>Arquitetura, navegação, pesquisa, favoritos, calculadora ISO 286, conversor</td></tr>
+            <tr><td><b>Fase 2</b> ✓</td><td>Normas com fichas e tabelas, materiais verificados, elementos de máquinas (roscas, brocas, chavetas, parafusos) — apoio no Metal Trades Handbook</td></tr>
+            <tr><td><b>Fase 3</b> ✓</td><td>Calculadora ISO 286 com verificação contra valores de referência e diagrama de zonas melhorado</td></tr>
+            <tr><td><b>Fase 4</b> ✓</td><td>Pesquisa global (atalho "/") e exportar/importar favoritos (equivalente offline da sincronização)</td></tr>
+            <tr><td><b>Fase 5</b> ✓</td><td>Autoteste de validação e otimização</td></tr>
+          </table>
+          <p style="font-size:12px;color:var(--txt3);margin-top:10px">Nota honesta: a sincronização entre dispositivos exigiria um servidor (deixa de ser offline). A alternativa implementada é exportar/importar os favoritos em ficheiro, em Favoritos.</p>
+        </div>
+      </section>
+
+    </div>
+    <footer>EngMec · Manual Técnico Digital de Engenharia Mecânica · Dados oficiais calculados pelas fórmulas ISO 286-1 — confirmar edições em vigor nas fontes oficiais.</footer>
+  </div>
+</div>
+
+<script>
+/* =========================================================================
+   ISO 286 ENGINE  —  cálculo a partir das fórmulas da ISO 286-1
+   ========================================================================= */
+const ISO = (()=>{
+  // Faixas de dimensão nominal (mm) até 500 — ISO 286 steps principais
+  const BANDS = [[0,3],[3,6],[6,10],[10,18],[18,30],[30,50],[50,80],[80,120],
+                 [120,180],[180,250],[250,315],[315,400],[400,500]];
+  function band(dn){
+    for(const b of BANDS){ if(dn>b[0] && dn<=b[1]) return b; }
+    if(dn<=3) return BANDS[0];
+    return null; // fora de gama
+  }
+  function Dgeo(dn){
+    const b = band(dn); if(!b) return null;
+    const lo = b[0]===0 ? 1 : b[0];        // convenção para a 1.ª faixa
+    return Math.sqrt(lo*b[1]);
+  }
+  // fator de tolerância normalizada i (µm)
+  function iFactor(D){ return 0.45*Math.cbrt(D) + 0.001*D; }
+  // múltiplos IT5..IT18 (×i)
+  const ITmul = {5:7,6:10,7:16,8:25,9:40,10:64,11:100,12:160,13:250,14:400,15:640,16:1000,17:1600,18:2500};
+  // IT em µm para um grau (número inteiro 1..18, ou 0.1=IT01, 0=IT0)
+  function IT(dn, grade){
+    const D = Dgeo(dn); if(D==null) return null;
+    if(grade==='01') return 0.3+0.008*D;
+    if(grade==='0')  return 0.5+0.012*D;
+    const g = +grade;
+    if(g===1) return 0.8+0.020*D;
+    if(g>=5)  return ITmul[g]*iFactor(D);
+    // IT2,3,4 -> progressão geométrica entre IT1 e IT5
+    const it1=0.8+0.020*D, it5=ITmul[5]*iFactor(D);
+    const r=Math.pow(it5/it1,1/4);
+    return it1*Math.pow(r, g-1);
+  }
+  // desvio fundamental do VEIO (µm). Devolve {fd, side:'es'|'ei', note}
+  function shaftFD(letter, dn, grade){
+    const D = Dgeo(dn), L = letter;
+    const g = +grade;
+    const it = (gr)=>IT(dn,String(gr));
+    let note='';
+    // es (letras a..h) — desvio superior, ≤0
+    const upper = {
+      a: D<=120? -(265+1.3*D) : -3.5*D,
+      b: D<=160? -(140+0.85*D): -1.8*D,
+      c: D<=40 ? -52*Math.pow(D,0.2) : -(95+0.8*D),
+      d: -16*Math.pow(D,0.44),
+      e: -11*Math.pow(D,0.41),
+      f: -5.5*Math.pow(D,0.41),
+      g: -2.5*Math.pow(D,0.34),
+      h: 0
+    };
+    if(L in upper) return {fd:upper[L], side:'es', note};
+    if(L==='js'){ return {fd:0, side:'js', note}; }
+    // ei (letras k..zc) — desvio inferior, ≥0
+    let ei;
+    switch(L){
+      case 'k': ei = (g>=4 && g<=7) ? +0.6*Math.cbrt(D) : 0; break;
+      case 'm': ei = +(it(7)-it(6)); break;
+      case 'n': ei = +5*Math.pow(D,0.34); break;
+      case 'p': ei = +it(7); note='±(0–5) µm vs ISO 286-2 (arredondamento de tabela)'; break;
+      case 's': ei = D<=50 ? +(it(8)+2.5) : +(it(7)+0.4*D); note='±(1–4) µm vs ISO 286-2'; break;
+      case 't': ei = +(it(7)+0.63*D); break;
+      case 'u': ei = +(it(7)+D); break;
+      case 'v': ei = +(it(7)+1.25*D); break;
+      case 'x': ei = +(it(7)+1.6*D); break;
+      case 'y': ei = +(it(7)+2*D); break;
+      case 'z': ei = +(it(7)+2.5*D); break;
+      case 'za':ei = +(it(8)+3.15*D); break;
+      case 'zb':ei = +(it(9)+4*D); break;
+      case 'zc':ei = +(it(10)+5*D); break;
+      case 'r': { // média geométrica de ei(p) e ei(s)
+        const p=shaftFD('p',dn,grade).fd, s=shaftFD('s',dn,grade).fd;
+        ei=Math.sqrt(p*s); note='média geom. p–s; verificar'; break;
+      }
+      case 'j': return {fd:null, side:'ei', note:'j: sem fórmula (tabela ISO 286-2) — usar js'};
+      default: return {fd:null, side:'ei', note:'letra não suportada'};
+    }
+    return {fd:ei, side:'ei', note};
+  }
+  function round(x){ return Math.round(x); } // µm
+  // devolve {ES, EI, note} do elemento em µm (já arredondado ao µm;
+  // desvio fundamental é arredondado e o outro derivado como ±IT para
+  // garantir que a largura da banda = IT exato, como nas tabelas)
+  function deviations(kind, letter, dn, grade){
+    const itR = round(IT(dn, grade));
+    if(IT(dn,grade)==null) return {err:'Diâmetro fora da gama (0–500 mm).'};
+    if(kind==='hole'){
+      const Ll = letter.toLowerCase();
+      if(Ll==='h') return {EI:0, ES:itR, note:''};
+      if(Ll==='js'){ const hh=round(itR/2); return {EI:-hh, ES:hh, note:''}; }
+      const sh = shaftFD(Ll, dn, grade);
+      if(sh.fd==null) return {err:sh.note};
+      let EI,ES,note=sh.note;
+      if(sh.side==='es'){        // letras A..G -> EI = -es(veio)
+        EI = -round(sh.fd); ES = EI+itR;
+      } else {                   // letras J..ZC -> ES = -ei(veio) (sem correção Δ)
+        ES = -round(sh.fd); EI = ES-itR;
+        if('kmnp'.includes(Ll)||['r','s','t','u','v','x','y','z'].includes(Ll))
+          note=(note?note+'; ':'')+'correção Δ do furo não aplicada — verificar na ISO 286-2';
+      }
+      return {EI,ES,note};
+    } else {
+      const sh = shaftFD(letter, dn, grade);
+      if(sh.fd==null) return {err:sh.note};
+      if(sh.side==='js'){ const hh=round(itR/2); return {ei:-hh, es:hh, note:''}; }
+      let es,ei;
+      if(sh.side==='es'){ es=round(sh.fd); ei=es-itR; }
+      else { ei=round(sh.fd); es=ei+itR; }
+      return {es,ei,note:sh.note};
+    }
+  }
+  // cálculo completo do ajustamento
+  function fit(dn, holeL, holeG, shaftL, shaftG){
+    const H = deviations('hole', holeL, dn, holeG);
+    const S = deviations('shaft', shaftL, dn, shaftG);
+    if(H.err) return {err:H.err};
+    if(S.err) return {err:S.err};
+    const ES=round(H.ES), EI=round(H.EI), es=round(S.es), ei=round(S.ei);
+    const holeMax = dn+ES/1000, holeMin = dn+EI/1000;
+    const shaftMax= dn+es/1000, shaftMin= dn+ei/1000;
+    const maxClear = ES-ei;   // µm
+    const minClear = EI-es;   // µm
+    let type;
+    if(minClear>=0) type='folga';
+    else if(maxClear<=0) type='aperto';
+    else type='incerto';
+    const notes=[H.note,S.note].filter(Boolean);
+    return {dn,holeL,holeG,shaftL,shaftG,ES,EI,es,ei,
+            holeMax,holeMin,shaftMax,shaftMin,maxClear,minClear,type,
+            ITh:round(IT(dn,holeG)),ITs:round(IT(dn,shaftG)),notes};
+  }
+  return {fit, IT, Dgeo, deviations, BANDS};
+})();
+
+/* =========================================================================
+   DADOS  (conteúdo inicial — Fase 1)
+   ========================================================================= */
+const DATA = {
+  categories:[
+    {id:'normas',ic:'§',t:'Normas técnicas',p:'ISO, EN, DIN, NP — designação, aplicação, fonte.',col:'#3b9eff'},
+    {id:'calc',ic:'∅',t:'Calculadora ISO 286',p:'Tolerâncias e ajustamentos furo/veio.',col:'#22d3ee'},
+    {id:'gdt',ic:'⌖',t:'Tolerâncias geométricas',p:'Símbolos GD&T (ISO 1101).',col:'#a78bfa'},
+    {id:'materiais',ic:'⬡',t:'Materiais',p:'Aços, alumínios, ligas, plásticos.',col:'#f59e0b'},
+    {id:'elementos',ic:'⚙',t:'Elementos de máquinas',p:'Roscas, fixadores, rolamentos.',col:'#34d399'},
+    {id:'perfis',ic:'⌶',t:'Perfis normalizados',p:'INP, UNP — massa, área, Ix, Iy.',col:'#60a5fa'},
+    {id:'processos',ic:'◈',t:'Processos de fabrico',p:'Maquinagem e conformação.',col:'#fb7185'},
+    {id:'formulas',ic:'ƒ',t:'Fórmulas',p:'Resistência, veios, ligações.',col:'#818cf8'},
+    {id:'conversor',ic:'⇄',t:'Conversor',p:'Unidades SI e de engenharia.',col:'#2dd4bf'},
+    {id:'calcs',ic:'∑',t:'Calculadoras',p:'16 calculadoras de engenharia.',col:'#38bdf8'}
+  ],
+  normas:[
+    {org:'ISO',num:'286-1',cat:'Tolerâncias',title:'Sistema ISO de tolerâncias e ajustamentos — Bases',app:'Define graus IT, desvios fundamentais e o sistema de ajustamentos (furo-base e veio-base).',st:'of'},
+    {org:'ISO',num:'286-2',cat:'Tolerâncias',title:'Tabelas de graus de tolerância e desvios para furos e veios',app:'Tabelas de desvios-limite para furos e veios por faixa de dimensão.',st:'of'},
+    {org:'ISO',num:'1101',cat:'GD&T',title:'GPS — Tolerâncias geométricas',app:'Simbologia e indicação de forma, orientação, localização e batimento.',st:'of'},
+    {org:'ISO',num:'5459',cat:'GD&T',title:'GPS — Referências (datums) e sistemas de referência',app:'Definição e indicação de datums para tolerâncias geométricas.',st:'of'},
+    {org:'ISO',num:'2768-1',cat:'Tolerâncias',title:'Tolerâncias gerais — dimensões lineares e angulares',app:'Classes f, m, c, v para cotas sem indicação de tolerância.',st:'of'},
+    {org:'ISO',num:'2768-2',cat:'Tolerâncias',title:'Tolerâncias geométricas gerais',app:'Classes H, K, L para forma e posição sem indicação individual.',st:'of'},
+    {org:'ISO',num:'1302',cat:'Desenho',title:'Indicação do estado de superfície',app:'Símbolos de rugosidade no desenho técnico (ver também ISO 21920).',st:'verificar'},
+    {org:'ISO',num:'21920-2',cat:'Desenho',title:'GPS — Textura da superfície: perfil',app:'Parâmetros de rugosidade (Ra, Rz…). Substitui parcialmente ISO 4287.',st:'of'},
+    {org:'ISO',num:'128',cat:'Desenho',title:'Princípios gerais de representação',app:'Linhas, vistas e convenções de desenho técnico.',st:'of'},
+    {org:'ISO',num:'129-1',cat:'Desenho',title:'Cotagem e tolerâncias — indicação',app:'Regras gerais de cotagem no desenho técnico.',st:'of'},
+    {org:'ISO',num:'261',cat:'Roscas',title:'Rosca métrica ISO de uso geral — plano geral',app:'Perfil e séries de passos da rosca métrica ISO.',st:'of'},
+    {org:'ISO',num:'262',cat:'Roscas',title:'Rosca métrica ISO — seleção de diâmetros e passos',app:'Diâmetros e passos preferenciais para parafusos e porcas.',st:'of'},
+    {org:'ISO',num:'965-1',cat:'Roscas',title:'Rosca métrica ISO — tolerâncias',app:'Sistema de tolerâncias e classes para roscas (ex.: 6H/6g).',st:'of'},
+    {org:'ISO',num:'898-1',cat:'Fixadores',title:'Características mecânicas de fixadores — parafusos',app:'Classes de resistência (4.6, 8.8, 10.9, 12.9).',st:'of'},
+    {org:'ISO',num:'4014',cat:'Fixadores',title:'Parafusos de cabeça sextavada — rosca parcial',app:'Dimensões normalizadas (substitui DIN 931).',st:'of'},
+    {org:'ISO',num:'4017',cat:'Fixadores',title:'Parafusos de cabeça sextavada — rosca total',app:'Dimensões normalizadas (substitui DIN 933).',st:'of'},
+    {org:'ISO',num:'2553',cat:'Soldadura',title:'Representação simbólica da soldadura no desenho',app:'Símbolos de juntas e cordões de soldadura.',st:'of'},
+    {org:'ISO',num:'6892-1',cat:'Ensaios',title:'Ensaio de tração de materiais metálicos — temp. ambiente',app:'Método para Rm, Re/Rp0,2 e extensão após rotura.',st:'of'},
+    {org:'EN',num:'10025-2',cat:'Materiais',title:'Produtos laminados a quente — aços estruturais',app:'Define S235, S275, S355 (JR/J0/J2).',st:'of'},
+    {org:'EN',num:'10083',cat:'Materiais',title:'Aços para têmpera e revenido',app:'Aços de construção mecânica (C45, 42CrMo4…).',st:'of'},
+    {org:'EN',num:'10027-1',cat:'Materiais',title:'Sistemas de designação de aços — nomes',app:'Regras dos nomes simbólicos (S235JR, C45E…).',st:'of'},
+    {org:'EN',num:'573-3',cat:'Materiais',title:'Alumínio e ligas — composição química',app:'Designação das ligas (ex.: EN AW-6082).',st:'of'},
+    {org:'DIN',num:'6885-1',cat:'Elementos',title:'Chavetas paralelas e respetivos rasgos',app:'Dimensões de chavetas e rasgos (ver ISO 773).',st:'verificar'},
+    {org:'NP',num:'EN 10025-2',cat:'Materiais',title:'Versão portuguesa da EN 10025-2 (IPQ)',app:'Adoção nacional da norma EN. Confirmar referência NP no IPQ.',st:'verificar'}
+  ],
+  gdt:[
+    {s:'⏤',n:'Retitude',c:'Forma',d:'Controla quanto uma linha/eixo se afasta de uma reta ideal.',e:'Veios e guias que têm de assentar em linha.',err:'Confundir com paralelismo (retitude não precisa de datum).'},
+    {s:'⏥',n:'Planicidade',c:'Forma',d:'Controla o afastamento de uma superfície face a um plano ideal.',e:'Faces de apoio, superfícies de vedação.',err:'Aplicar a toda a peça quando só interessa a zona de contacto.'},
+    {s:'○',n:'Circularidade',c:'Forma',d:'Cada secção transversal deve estar entre dois círculos concêntricos.',e:'Veios rotativos, assentos de rolamento.',err:'Esperar que controle o diâmetro — não controla.'},
+    {s:'⌭',n:'Cilindricidade',c:'Forma',d:'Toda a superfície entre dois cilindros coaxiais (forma 3D).',e:'Êmbolos, cilindros hidráulicos.',err:'Usar quando bastaria circularidade (mais caro de medir).'},
+    {s:'∥',n:'Paralelismo',c:'Orientação',d:'Superfície/eixo paralelo a um datum dentro de uma zona.',e:'Faces opostas que têm de ficar paralelas.',err:'Esquecer de indicar o datum.'},
+    {s:'⊥',n:'Perpendicularidade',c:'Orientação',d:'Elemento a 90° de um datum dentro de uma tolerância.',e:'Faces de encosto, furos perpendiculares à base.',err:'Confundir a zona (é uma banda, não um ângulo de ±).'},
+    {s:'∠',n:'Inclinação',c:'Orientação',d:'Elemento a um ângulo teórico exato face a um datum.',e:'Furos e faces inclinadas.',err:'Não definir o ângulo básico (teórico exato).'},
+    {s:'⌖',n:'Posição',c:'Localização',d:'Localiza um elemento (eixo/plano) face a datums; permite zona Ø.',e:'Padrões de furos, aparafusamentos.',err:'Não usar cota básica para a posição teórica.'},
+    {s:'◎',n:'Concentricidade/Coaxialidade',c:'Localização',d:'Eixo de um elemento coincide com o eixo de um datum.',e:'Veios escalonados, montagens coaxiais.',err:'Difícil de medir — muitas vezes batimento é melhor opção.'},
+    {s:'↗',n:'Batimento circular',c:'Batimento',d:'Variação medida numa volta, por secção, face a um eixo datum.',e:'Veios que rodam, assentos de rolamento.',err:'Pensar que controla a forma global (só por secção).'},
+    {s:'⌰',n:'Batimento total',c:'Batimento',d:'Variação ao longo de toda a superfície durante a rotação.',e:'Superfícies de vedação rotativas.',err:'Confundir com batimento circular (este é mais exigente).'}
+  ],
+  materiais:[
+    {fam:'Aço carbono',des:'S235JR',norma:'EN 10025-2',re:'≥235 MPa',rm:'360–510 MPa',dur:'~120 HB',dens:'7,85 g/cm³',comp:'C≤0,17 · Mn≤1,40',app:'Estruturas soldadas, construção metálica geral.',tt:'Normalização.'},
+    {fam:'Aço carbono',des:'S355JR',norma:'EN 10025-2',re:'≥355 MPa',rm:'470–630 MPa',dur:'~150 HB',dens:'7,85 g/cm³',comp:'C≤0,24 · Mn≤1,60',app:'Estruturas mais solicitadas, pontes, máquinas.',tt:'Normalização.'},
+    {fam:'Aço construção',des:'C45 (1.0503)',norma:'EN 10083-2',re:'~305 (+N) · ~430 (bonif.)',rm:'~580 (+N) · 650–800 (bonif.)',dur:'~200 HB (+N)',dens:'7,85 g/cm³',comp:'C~0,45 · Mn~0,65',app:'Veios, eixos, engrenagens de média solicitação.',tt:'Normalização (+N), têmpera + revenido, têmpera superficial.'},
+    {fam:'Aço ligado',des:'42CrMo4 (1.7225)',norma:'EN 10083-3',re:'≥650 MPa (temp/rev)',rm:'900–1100 MPa',dur:'~300 HB (bonificado)',dens:'7,85 g/cm³',comp:'C~0,42 · Cr~1,0 · Mo~0,2',app:'Veios muito solicitados, bielas, parafusos de alta resistência.',tt:'Bonificação, nitruração.'},
+    {fam:'Aço ferramenta',des:'X153CrMoV12 (1.2379)',norma:'EN ISO 4957',re:'—',rm:'—',dur:'58–62 HRC (temp.)',dens:'7,70 g/cm³',comp:'C~1,55 · Cr~12 · Mo·V',app:'Cunhos, matrizes de corte, ferramentas de conformação a frio.',tt:'Têmpera + revenido múltiplo.'},
+    {fam:'Aço inox',des:'AISI 304 (1.4301)',norma:'EN 10088',re:'≥210 MPa',rm:'520–720 MPa',dur:'~170 HB',dens:'8,00 g/cm³',comp:'Cr~18 · Ni~8',app:'Alimentar, químico, peças anticorrosão (austenítico).',tt:'Solubilização (não endurece por têmpera).'},
+    {fam:'Alumínio',des:'EN AW-6082 T6',norma:'EN 573-3',re:'~260 MPa',rm:'~310 MPa',dur:'~95 HB',dens:'2,70 g/cm³',comp:'Al·Si·Mg·Mn',app:'Estruturas leves, peças maquinadas, transporte.',tt:'Solubilização + envelhecimento (T6).'},
+    {fam:'Plástico técnico',des:'POM (Poliacetal)',norma:'—',re:'—',rm:'~65 MPa',dur:'—',dens:'1,41 g/cm³',comp:'Polioximetileno',app:'Engrenagens, casquilhos, peças de deslize.',tt:'—'},
+    {fam:'Plástico técnico',des:'PA6 (Poliamida)',norma:'—',re:'—',rm:'~75 MPa',dur:'—',dens:'1,14 g/cm³',comp:'Nylon 6',app:'Rodas dentadas, roletes, peças mecânicas.',tt:'—'},
+    {fam:'Alumínio',des:'EN AW-6060 T6',norma:'EN 573-3',re:'~150 MPa',rm:'~190 MPa',dur:'~70 HB',dens:'2,70 g/cm³',comp:'Al·Mg·Si',app:'Perfis de extrusão, caixilharia, estruturas leves.',tt:'Envelhecimento artificial (T6).'},
+    {fam:'Alumínio',des:'EN AW-5083',norma:'EN 573-3',re:'~145 MPa',rm:'~290 MPa',dur:'~75 HB',dens:'2,66 g/cm³',comp:'AlMg4,5Mn',app:'Naval, reservatórios, boa soldabilidade e corrosão.',tt:'Estado recozido/endurecido por deformação (não por têmpera).'},
+    {fam:'Alumínio',des:'EN AW-2024 T3',norma:'EN 573-3',re:'~325 MPa',rm:'~470 MPa',dur:'~120 HB',dens:'2,78 g/cm³',comp:'AlCu4Mg1',app:'Aeronáutica, peças muito solicitadas (baixa resist. à corrosão).',tt:'Solubilização + envelhecimento natural (T3).'},
+    {fam:'Alumínio',des:'EN AW-7075 T6',norma:'EN 573-3',re:'~505 MPa',rm:'~570 MPa',dur:'~150 HB',dens:'2,81 g/cm³',comp:'AlZn5,5MgCu',app:'Moldes, aeronáutica, máxima resistência mecânica.',tt:'Solubilização + envelhecimento artificial (T6).'},
+    {fam:'Cobre e ligas',des:'Cu-ETP (CW004A)',norma:'EN 13601',re:'—',rm:'200–360 MPa',dur:'~90 HB',dens:'8,96 g/cm³',comp:'Cu ≥99,90',app:'Condução elétrica e térmica, barramentos.',tt:'Recozido / encruado.'},
+    {fam:'Cobre e ligas',des:'Latão CuZn37 (CW508L)',norma:'EN 1652',re:'~250 MPa',rm:'300–370 MPa',dur:'~100 HB',dens:'8,45 g/cm³',comp:'Cu63·Zn37',app:'Estampagem, embutidos, conetores.',tt:'Recozido / encruado.'},
+    {fam:'Cobre e ligas',des:'Latão CuZn39Pb3 (CW614N)',norma:'EN 12164',re:'~250 MPa',rm:'360–440 MPa',dur:'~110 HB',dens:'8,47 g/cm³',comp:'Cu57·Zn39·Pb3',app:'Latão de maquinagem rápida (torno automático).',tt:'—'},
+    {fam:'Cobre e ligas',des:'Bronze CuSn8 (CW453K)',norma:'EN 1654',re:'~300 MPa',rm:'400–550 MPa',dur:'~150 HB',dens:'8,80 g/cm³',comp:'Cu·Sn8',app:'Molas, casquilhos, peças de deslize.',tt:'Encruado.'},
+    {fam:'Cobre e ligas',des:'Bronze-alumínio CuAl10Ni5Fe4',norma:'EN 1982',re:'~250 MPa',rm:'600–750 MPa',dur:'~170 HB',dens:'7,60 g/cm³',comp:'Cu·Al10·Ni5·Fe4',app:'Alta resistência mecânica e à corrosão (naval, válvulas).',tt:'—'},
+    {fam:'Plástico técnico',des:'PTFE (Teflon)',norma:'—',re:'—',rm:'25–35 MPa',dur:'—',dens:'2,17 g/cm³',comp:'Politetrafluoretileno',app:'Baixíssimo atrito, químico, vedantes, casquilhos.',tt:'—'},
+    {fam:'Plástico técnico',des:'PEEK',norma:'—',re:'—',rm:'~100 MPa',dur:'—',dens:'1,32 g/cm³',comp:'Poliéter-éter-cetona',app:'Alta temperatura (~250 °C), peças mecânicas de topo.',tt:'—'},
+    {fam:'Plástico técnico',des:'PC (Policarbonato)',norma:'—',re:'—',rm:'~65 MPa',dur:'—',dens:'1,20 g/cm³',comp:'Policarbonato',app:'Transparente, alta resistência ao impacto, proteções.',tt:'—'},
+    {fam:'Plástico técnico',des:'ABS',norma:'—',re:'—',rm:'~40 MPa',dur:'—',dens:'1,05 g/cm³',comp:'Acrilonitrilo-butadieno-estireno',app:'Caixas, protótipos, impressão 3D (FDM).',tt:'—'},
+    {fam:'Plástico técnico',des:'PMMA (Acrílico)',norma:'—',re:'—',rm:'~70 MPa',dur:'—',dens:'1,18 g/cm³',comp:'Polimetacrilato de metilo',app:'Transparente, placas, sinalética (frágil).',tt:'—'},
+    {fam:'Plástico técnico',des:'PP (Polipropileno)',norma:'—',re:'—',rm:'~30 MPa',dur:'—',dens:'0,905 g/cm³',comp:'Polipropileno',app:'Químico, charneiras vivas, depósitos.',tt:'—'},
+    {fam:'Plástico técnico',des:'PEHD (HDPE)',norma:'—',re:'—',rm:'~25 MPa',dur:'—',dens:'0,95 g/cm³',comp:'Polietileno alta densidade',app:'Deslize, depósitos, peças resistentes ao desgaste.',tt:'—'}
+  ],
+  threads:[ // M, passo grosso (mm), d2 passo médio, d3 núcleo (aprox., ISO 261/724)
+    {d:'M3',p:0.5,d2:2.675,d3:2.387,As:5.03},
+    {d:'M4',p:0.7,d2:3.545,d3:3.141,As:8.78},
+    {d:'M5',p:0.8,d2:4.480,d3:4.019,As:14.2},
+    {d:'M6',p:1.0,d2:5.350,d3:4.773,As:20.1},
+    {d:'M8',p:1.25,d2:7.188,d3:6.466,As:36.6},
+    {d:'M10',p:1.5,d2:9.026,d3:8.160,As:58.0},
+    {d:'M12',p:1.75,d2:10.863,d3:9.853,As:84.3},
+    {d:'M16',p:2.0,d2:14.701,d3:13.546,As:157},
+    {d:'M20',p:2.5,d2:18.376,d3:16.933,As:245},
+    {d:'M24',p:3.0,d2:22.051,d3:20.319,As:353}
+  ],
+  bolts:[
+    {cl:'4.6',rm:'400 MPa',re:'240 MPa',obs:'Baixo carbono. Aplicações correntes.'},
+    {cl:'5.6',rm:'500 MPa',re:'300 MPa',obs:'Média resistência.'},
+    {cl:'8.8',rm:'800 MPa',re:'640 MPa',obs:'O mais comum em construção mecânica.'},
+    {cl:'10.9',rm:'1000 MPa',re:'900 MPa',obs:'Alta resistência, temperado e revenido.'},
+    {cl:'12.9',rm:'1200 MPa',re:'1080 MPa',obs:'Muito alta resistência; sensível a fragilização.'}
+  ],
+  processos:[
+    {ic:'⊙',t:'Torneamento',params:'vc aço ~150–300 m/min (metal duro) · avanço 0,1–0,4 mm/rot',tol:'IT7–IT9 corrente; IT6 com acabamento',obs:'Peças de revolução. Tolerância melhora com passagem de acabamento.'},
+    {ic:'▦',t:'Fresagem',params:'vc 80–250 m/min · avanço por dente fz 0,05–0,2 mm',tol:'IT8–IT10; planos IT7 possível',obs:'Planos, ranhuras, formas. Rigidez da montagem é crítica.'},
+    {ic:'◉',t:'Furação',params:'vc 20–100 m/min (broca HSS/MD) · avanço 0,05–0,3 mm/rot',tol:'IT10–IT12; melhor com alargador',obs:'Furo em bruto largo; usar escariador/alargador para IT7–IT8.'},
+    {ic:'⊛',t:'Retificação',params:'vc mó 25–45 m/s · avanço fino',tol:'IT5–IT6; Ra 0,2–0,8 µm',obs:'Acabamento de precisão de superfícies temperadas.'},
+    {ic:'⌁',t:'Eletroerosão (EDM)',params:'por penetração ou fio',tol:'IT6–IT7; Ra até ~0,2 µm',obs:'Materiais duros e formas complexas; independente da dureza.'},
+    {ic:'≋',t:'Corte laser',params:'chapa aço até ~20 mm (potência dependente)',tol:'±0,1 mm típico em chapa fina',obs:'Corte rápido de chapa; ZTA a considerar.'},
+    {ic:'⟌',t:'Quinagem',params:'raio interno ≈ espessura; força dep. de L e t',tol:'ângulo ±0,5° típico',obs:'Dobragem de chapa; prever retorno elástico (springback).'},
+    {ic:'⊝',t:'Soldadura',params:'MIG/MAG, TIG, eléctrodo revestido',tol:'depende do processo e distorção',obs:'Prever distorções e tensões residuais; ISO 2553 para simbologia.'},
+    {ic:'⬚',t:'Impressão 3D (FDM/SLM)',params:'FDM camada 0,1–0,3 mm; SLM metal',tol:'±0,1–0,5 mm (FDM); melhor em metal',obs:'Prototipagem e peças funcionais; anisotropia segundo a camada.'}
+  ],
+  formulas:[
+    {cat:'Resistência',n:'Tensão normal',f:'σ = F / A',v:'σ tensão (Pa) · F força (N) · A área (m²)',ex:'Barra 1000 N, A=100 mm² → σ=10 MPa'},
+    {cat:'Resistência',n:'Tensão de corte',f:'τ = F / A',v:'τ tensão de corte (Pa)'},
+    {cat:'Resistência',n:'Lei de Hooke',f:'σ = E · ε',v:'E módulo de Young (Pa) · ε extensão (–)'},
+    {cat:'Resistência',n:'Tensão de flexão',f:'σ = M · c / I = M / W',v:'M momento (N·m) · W módulo de flexão (m³)'},
+    {cat:'Veios',n:'Tensão de torção',f:'τ = T · r / J = T / Wt',v:'T binário (N·m) · Wt módulo de torção'},
+    {cat:'Veios',n:'Módulo torção (secção circular)',f:'Wt = π·d³ / 16',v:'d diâmetro (m)'},
+    {cat:'Veios',n:'Ângulo de torção',f:'φ = T·L / (G·J)',v:'G módulo de corte · J=π·d⁴/32'},
+    {cat:'Transmissão',n:'Potência e binário',f:'P = T · ω = T · 2π·n/60',v:'P (W) · ω (rad/s) · n (rpm)'},
+    {cat:'Transmissão',n:'Relação de transmissão',f:'i = n₁/n₂ = z₂/z₁',v:'z nº de dentes · n rotação'},
+    {cat:'Engrenagens',n:'Módulo',f:'m = d / z',v:'d diâmetro primitivo · z dentes'},
+    {cat:'Engrenagens',n:'Distância entre eixos',f:'a = m·(z₁+z₂)/2',v:'engrenagens cilíndricas de dentes retos'},
+    {cat:'Ligações',n:'Área resistente do parafuso',f:'As = (π/4)·((d2+d3)/2)²',v:'d2 ø médio · d3 ø núcleo'},
+    {cat:'Ligações',n:'Pré-carga aproximada',f:'Fi ≈ 0,7 · Rp0,2 · As',v:'binde aperto controlado'},
+    {cat:'Fluidos',n:'Caudal (continuidade)',f:'Q = A · v',v:'Q (m³/s) · v velocidade (m/s)'},
+    {cat:'Fluidos',n:'Número de Reynolds',f:'Re = ρ·v·D / μ',v:'ρ massa vol. · μ viscosidade dinâmica'},
+    {cat:'Térmica',n:'Condução (Fourier)',f:'Q̇ = k·A·ΔT / e',v:'k condutividade · e espessura'},
+    {cat:'Térmica',n:'Dilatação linear',f:'ΔL = α·L₀·ΔT',v:'α coef. dilatação (1/K)'}
+  ],
+  conv:{
+    'Comprimento':{base:'m',u:{'mm':0.001,'cm':0.01,'m':1,'km':1000,'in':0.0254,'ft':0.3048}},
+    'Força':{base:'N',u:{'N':1,'kN':1000,'kgf':9.80665,'lbf':4.44822}},
+    'Pressão/Tensão':{base:'Pa',u:{'Pa':1,'kPa':1000,'MPa':1e6,'bar':1e5,'psi':6894.76,'N/mm²':1e6}},
+    'Binário':{base:'N·m',u:{'N·m':1,'N·mm':0.001,'kgf·m':9.80665,'lbf·ft':1.35582}},
+    'Potência':{base:'W',u:{'W':1,'kW':1000,'CV':735.499,'hp':745.7}},
+    'Massa':{base:'kg',u:{'g':0.001,'kg':1,'t':1000,'lb':0.453592}},
+    'Ângulo':{base:'rad',u:{'°':Math.PI/180,'rad':1,'grad':Math.PI/200}}
+  }
+};
+
+/* Fichas detalhadas de normas (explicação própria) e tabelas ilustrativas */
+const NORM_DETAIL={
+ 'ISO 286-1':{resumo:'Define o sistema ISO de limites e ajustamentos. Estabelece 20 graus de tolerância normalizada (IT01, IT0, IT1…IT18): quanto maior o grau, maior a tolerância. O valor de cada grau vem do fator de tolerância i = 0,45·∛D + 0,001·D (µm), multiplicado por um coeficiente (IT6 = 10i, IT7 = 16i, IT8 = 25i…, em progressão ×1,6). As letras fixam a posição da zona de tolerância (desvio fundamental): maiúsculas para furos (H, G, K…), minúsculas para veios (h, g, k…). Combina-se letra + grau, ex.: furo H7, veio g6.',tabela:null,uso:'Base de todo o dimensionamento com tolerâncias. H é o furo-base (EI=0); h é o veio-base (es=0).',link:'calc'},
+ 'ISO 286-2':{resumo:'Contém as tabelas com os desvios-limite já calculados para furos e veios, por faixa de dimensão nominal. É a parte de consulta direta da norma. Nesta plataforma, a calculadora obtém estes valores pelas fórmulas da parte 1, em vez de copiar as tabelas (que são protegidas por direitos de autor).',tabela:null,uso:'Verificação final de desvios para fabrico e inspeção.',link:'calc'},
+ 'ISO 1101':{resumo:'Simbologia das tolerâncias geométricas (GPS): forma, orientação, localização e batimento. Cada símbolo entra num quadro de controlo com o valor da tolerância e, quando aplicável, as referências (datums da ISO 5459). Controla a geometria onde a tolerância dimensional não chega.',tabela:null,uso:'Desenho funcional de peças que têm de montar e trabalhar em conjunto.',link:'gdt'},
+ 'ISO 2768-1':{resumo:'Tolerâncias gerais para cotas lineares e angulares sem indicação individual. Quatro classes: f (fina), m (média), c (grosseira), v (muito grosseira). Indica-se uma vez no desenho (ex.: "Tolerâncias gerais ISO 2768-m") e dispensa cotar tolerância em cada cota não-crítica.',tabela:'t2768lin',uso:'A classe m cobre a maioria da maquinagem corrente.',link:null},
+ 'ISO 2768-2':{resumo:'Tolerâncias geométricas gerais (retitude, planicidade, perpendicularidade, simetria, batimento) para elementos sem indicação individual. Três classes: H, K, L. Combina-se com a parte 1, ex.: "ISO 2768-mK".',tabela:'t2768form',uso:'Garante um mínimo de qualidade geométrica sem encher o desenho de quadros.',link:null},
+ 'ISO 1302':{resumo:'Indicação do estado de superfície no desenho. O símbolo base é o "tique" com a rugosidade (ex.: Ra 1,6). Variações marcam se há ou não remoção de material. Nota: a ISO 1302 foi substituída pela ISO 21920; a simbologia na prática mantém-se próxima.',tabela:'trough',uso:'Definir acabamento em superfícies funcionais (vedação, deslize, assentos).',link:null},
+ 'ISO 21920-2':{resumo:'Norma atual dos parâmetros de textura da superfície (perfil). Define Ra (média aritmética do perfil), Rz (altura máxima), entre outros, e o comprimento de medição. Substitui parcialmente a ISO 4287.',tabela:'trough',uso:'Especificar e medir rugosidade de forma normalizada.',link:null},
+ 'ISO 261':{resumo:'Plano geral da rosca métrica ISO: perfil triangular a 60° e as séries de passos (grosso e finos). A designação é M + diâmetro, com o passo fino explícito, ex.: M8 (passo grosso 1,25) ou M8×1 (passo fino).',tabela:null,uso:'Seleção de roscas para fixadores e ligações.',link:'elementos'},
+ 'ISO 262':{resumo:'Seleção de diâmetros e passos preferenciais da rosca métrica para parafusos e porcas de uso geral (M1 a M64). É o subconjunto recomendado da ISO 261.',tabela:null,uso:'Escolher dimensões normalizadas correntes.',link:'elementos'},
+ 'ISO 965-1':{resumo:'Sistema de tolerâncias das roscas métricas. As classes usam número (grau de tolerância) + letra (posição): maiúscula para porca/furo, minúscula para parafuso/veio. Ex.: 6H (porca), 6g (parafuso). O ajustamento corrente é 6H/6g.',tabela:null,uso:'Especificar o aperto/folga da rosca conforme a aplicação.',link:'elementos'},
+ 'ISO 898-1':{resumo:'Características mecânicas dos parafusos de aço. A classe tem a forma X.Y: X×100 = resistência à tração Rm (MPa); X·Y×10 = limite de elasticidade Re (MPa). Ex.: 8.8 → Rm = 800 MPa, Re = 0,8×800 = 640 MPa. As mais comuns: 8.8, 10.9, 12.9.',tabela:null,uso:'Dimensionamento de ligações aparafusadas.',link:'elementos'},
+ 'ISO 4014':{resumo:'Dimensões normalizadas dos parafusos de cabeça sextavada com rosca parcial. Substitui a antiga DIN 931. Define cabeça, comprimento roscado e tolerâncias.',tabela:null,uso:'Seleção de parafusos sextavados.',link:'elementos'},
+ 'ISO 4017':{resumo:'Parafusos de cabeça sextavada com rosca total (até à cabeça). Substitui a DIN 933.',tabela:null,uso:'Ligações onde se quer rosca em todo o corpo.',link:'elementos'},
+ 'ISO 2553':{resumo:'Representação simbólica da soldadura no desenho. O símbolo assenta numa linha de referência com uma seta; a posição acima/abaixo da linha indica o lado da junta. Cada tipo de cordão tem o seu símbolo (ângulo, topo em V, etc.).',tabela:null,uso:'Especificar juntas soldadas sem desenhar cada cordão.',link:null},
+ 'ISO 6892-1':{resumo:'Método do ensaio de tração à temperatura ambiente para metais. Determina a resistência à tração Rm, o limite de elasticidade (Re ou Rp0,2) e a extensão após rotura A. É a base dos valores de propriedades mecânicas dos materiais.',tabela:null,uso:'Caracterização mecânica de materiais.',link:'materiais'},
+ 'EN 10025-2':{resumo:'Aços estruturais laminados a quente. O número em S235/S275/S355 é o limite de elasticidade mínimo (MPa) em secção fina. Os sufixos indicam a tenacidade (energia de impacto Charpy): JR a +20 °C, J0 a 0 °C, J2 a −20 °C. Ex.: S355J2 = Re 355 MPa, impacto garantido a −20 °C.',tabela:null,uso:'Construção metálica, estruturas soldadas.',link:'materiais'},
+ 'EN 10083':{resumo:'Aços para têmpera e revenido (bonificação). Cobre aços não-ligados (C35, C45, C60) e ligados (42CrMo4, 34CrMo4…). As propriedades dependem fortemente do diâmetro e do estado (+N normalizado vs +QT bonificado).',tabela:null,uso:'Veios, eixos, engrenagens, parafusos de resistência.',link:'materiais'}
+};
+const REFTBL={
+ t2768lin:{titulo:'ISO 2768-1 · desvios-limite lineares (mm)',nota:'Valores por classe; a indicação no desenho ("ISO 2768-m") aplica-os a todas as cotas sem tolerância individual.',
+   head:['Faixa nominal','f (fina)','m (média)','c (grosseira)','v (muito gr.)'],
+   rows:[['0,5–3','±0,05','±0,1','±0,2','—'],['>3–6','±0,05','±0,1','±0,3','±0,5'],['>6–30','±0,1','±0,2','±0,5','±1'],
+         ['>30–120','±0,15','±0,3','±0,8','±1,5'],['>120–400','±0,2','±0,5','±1,2','±2,5'],['>400–1000','±0,3','±0,8','±2','±4'],
+         ['>1000–2000','±0,5','±1,2','±3','±6'],['>2000–4000','—','±2','±4','±8']]},
+ t2768form:{titulo:'ISO 2768-2 · retitude e planicidade (mm)',nota:'Tolerância conforme o comprimento nominal do elemento. Classes H (apertada) → L (larga).',
+   head:['Comprimento nominal','H','K','L'],
+   rows:[['até 10','0,02','0,05','0,1'],['>10–30','0,05','0,1','0,2'],['>30–100','0,1','0,2','0,4'],
+         ['>100–300','0,2','0,4','0,8'],['>300–1000','0,3','0,6','1,2'],['>1000–3000','0,4','0,8','1,6']]},
+ trough:{titulo:'Rugosidade Ra ↔ grau N e processo típico',nota:'Correspondência indicativa; o processo real depende de parâmetros e ferramenta.',
+   head:['Ra (µm)','Grau N','Processo típico'],
+   rows:[['0,025–0,05','N1–N2','Lapidação, superacabamento'],['0,1–0,2','N3–N4','Retificação fina, brunimento'],
+         ['0,4','N5','Retificação'],['0,8–1,6','N6–N7','Torneamento/fresagem de acabamento, retificação'],
+         ['3,2','N8','Torneamento/fresagem corrente'],['6,3–12,5','N9–N10','Maquinagem de desbaste'],
+         ['25–50','N11–N12','Corte grosseiro, superfícies em bruto/fundição']]}
+};
+/* Chavetas paralelas DIN 6885-1: por faixa de ø do veio */
+const KEYS=[
+ ['>6–8','2×2','1,2','1,0'],['>8–10','3×3','1,8','1,4'],['>10–12','4×4','2,5','1,8'],['>12–17','5×5','3,0','2,3'],
+ ['>17–22','6×6','3,5','2,8'],['>22–30','8×7','4,0','3,3'],['>30–38','10×8','5,0','3,3'],['>38–44','12×8','5,0','3,3'],
+ ['>44–50','14×9','5,5','3,8'],['>50–58','16×10','6,0','4,3'],['>58–65','18×11','7,0','4,4'],['>65–75','20×12','7,5','4,9'],
+ ['>75–85','22×14','9,0','5,4'],['>85–95','25×14','9,0','5,4'],['>95–110','28×16','10,0','6,4'],['>110–130','32×18','11,0','7,4']
+];
+
+/* Dimensões de fixadores (mm) — ISO 4014/4017 (sext.) · ISO 4032 (porca) · ISO 4762/DIN 912 (cil. sext. int.) · ISO 273 (furo de passagem). Confirmado no Metal Trades Handbook. */
+const HEXFAST=[['M3',5.5,6.0,2.0,2.4],['M4',7,7.7,2.8,3.2],['M5',8,8.8,3.5,4.7],['M6',10,11.0,4.0,5.2],['M8',13,14.4,5.3,6.8],['M10',16,17.8,6.4,8.4],['M12',18,20.0,7.5,10.8],['M16',24,26.8,10.0,14.8],['M20',30,33.5,12.5,18.0],['M24',36,39.6,15.0,21.5],['M27',41,45.2,17.0,23.8],['M30',46,50.9,18.7,25.6]];
+const SHCS=[['M3',5.5,3.0,2.5],['M4',7.0,4.0,3.0],['M5',8.5,5.0,4.0],['M6',10.0,6.0,5.0],['M8',13.0,8.0,6.0],['M10',16.0,10.0,8.0],['M12',18.0,12.0,10.0],['M16',24.0,16.0,14.0],['M20',30.0,20.0,17.0],['M24',36.0,24.0,19.0],['M27',40.0,27.0,19.0],['M30',45.0,30.0,22.0]];
+const CLEARH=[['M3',3.2,3.4,3.6],['M4',4.3,4.5,4.8],['M5',5.3,5.5,5.8],['M6',6.4,6.6,7.0],['M8',8.4,9.0,10.0],['M10',10.5,11.0,12.0],['M12',13.0,13.5,14.5],['M16',17.0,17.5,18.5],['M20',21.0,22.0,24.0],['M24',25.0,26.0,28.0],['M27',28.0,30.0,32.0],['M30',31.0,33.0,35.0]];
+
+/* Perfis normalizados (série normal NP; valores conferidos com Manual SN e DIN 1025/1026).
+   [designação, h(mm), b(mm), massa(kg/m), A(cm²), Ix(cm⁴), Wx(cm³), Iy(cm⁴), Wy(cm³)] */
+const PERF_HEAD=['Perfil','h (mm)','b (mm)','Massa (kg/m)','A (cm²)','Ix (cm⁴)','Wx (cm³)','Iy (cm⁴)','Wy (cm³)'];
+const PERFIS={
+ I:{nome:'Perfil I (INP) · NP 339',head:PERF_HEAD,rows:[
+   ['INP 80',80,42,5.94,7.57,77.8,19.5,6.29,3.00],['INP 100',100,50,8.34,10.6,171,34.2,12.2,4.88],
+   ['INP 120',120,58,11.1,14.2,328,54.7,21.5,7.41],['INP 140',140,66,14.3,18.2,573,81.9,35.2,10.7],
+   ['INP 160',160,74,17.9,22.8,935,117,54.7,14.8],['INP 180',180,82,21.9,27.9,1450,161,81.3,19.8],
+   ['INP 200',200,90,26.2,33.4,2140,214,117,26.0],['INP 220',220,98,31.1,39.5,3060,278,162,33.1],
+   ['INP 240',240,106,36.2,46.1,4250,354,221,41.7],['INP 260',260,113,41.9,53.3,5740,442,288,51.0],
+   ['INP 280',280,119,47.9,61.0,7590,542,364,61.2],['INP 300',300,125,54.2,69.0,9800,653,451,72.2],
+   ['INP 320',320,131,61.0,77.7,12510,782,555,84.7],['INP 340',340,137,68.0,86.7,15700,923,674,98.4],
+   ['INP 360',360,143,76.1,97.0,19610,1090,818,114],['INP 400',400,155,92.4,118,29210,1460,1160,149],
+   ['INP 450',450,170,115,147,45850,2040,1730,203],['INP 500',500,185,141,179,68740,2750,2480,268],
+   ['INP 550',550,200,166,212,99180,3610,3490,349],['INP 600',600,215,199,254,139000,4630,4670,434]
+ ]},
+ IPE:{nome:'Perfil IPE (abas paralelas) · EN 10365',head:PERF_HEAD,rows:[
+   ['IPE 80',80,46,6.0,7.64,80.1,20.0,8.49,3.69],['IPE 100',100,55,8.1,10.3,171,34.2,15.9,5.79],
+   ['IPE 120',120,64,10.4,13.2,318,53.0,27.7,8.65],['IPE 140',140,73,12.9,16.4,541,77.3,44.9,12.3],
+   ['IPE 160',160,82,15.8,20.1,869,109,68.3,16.7],['IPE 180',180,91,18.8,23.9,1317,146,101,22.2],
+   ['IPE 200',200,100,22.4,28.5,1943,194,142,28.5],['IPE 220',220,110,26.2,33.4,2772,252,205,37.3],
+   ['IPE 240',240,120,30.7,39.1,3892,324,284,47.3],['IPE 270',270,135,36.1,45.9,5790,429,420,62.2],
+   ['IPE 300',300,150,42.2,53.8,8356,557,604,80.5],['IPE 330',330,160,49.1,62.6,11770,713,788,98.5],
+   ['IPE 360',360,170,57.1,72.7,16270,904,1043,123],['IPE 400',400,180,66.3,84.5,23130,1156,1318,146],
+   ['IPE 450',450,190,77.6,98.8,33740,1500,1676,176],['IPE 500',500,200,90.7,116,48200,1928,2142,214],
+   ['IPE 550',550,210,106,134,67120,2441,2668,254],['IPE 600',600,220,122,156,92080,3069,3387,308]
+ ]},
+ U:{nome:'Perfil U (UNP) · NP 338',head:PERF_HEAD,rows:[
+   ['UNP 80',80,45,8.64,11.0,106,26.5,19.4,6.36],['UNP 100',100,50,10.6,13.5,206,41.2,29.3,8.49],
+   ['UNP 120',120,55,13.4,17.0,364,60.7,43.2,11.1],['UNP 140',140,60,16.0,20.4,605,86.4,62.7,14.8],
+   ['UNP 160',160,65,18.8,24.0,925,116,85.3,18.3],['UNP 180',180,70,22.0,28.0,1350,150,114,22.4],
+   ['UNP 200',200,75,25.3,32.2,1910,191,148,27.0],['UNP 220',220,80,29.4,37.4,2690,245,197,33.6],
+   ['UNP 240',240,85,33.2,42.3,3600,300,248,39.6],['UNP 260',260,90,37.9,48.3,4820,371,317,47.7],
+   ['UNP 280',280,95,41.8,53.3,6280,448,399,57.2],['UNP 300',300,100,46.2,58.8,8030,535,495,67.8],
+   ['UNP 350',350,100,60.6,77.3,12840,734,570,75.0],['UNP 400',400,110,71.8,91.5,20350,1020,846,102]
+ ]},
+ HB:{nome:'Perfil H — HEB (DIN 1025 / EN 10365)',head:PERF_HEAD,rows:[
+   ['HEB 100',100,100,20.4,26.0,450,89.9,167,33.5],['HEB 120',120,120,26.7,34.0,864,144,318,52.9],
+   ['HEB 140',140,140,33.7,43.0,1509,216,550,78.5],['HEB 160',160,160,42.6,54.3,2492,311,889,111],
+   ['HEB 180',180,180,51.2,65.3,3831,426,1363,151],['HEB 200',200,200,61.3,78.1,5696,570,2003,200],
+   ['HEB 220',220,220,71.5,91.0,8091,736,2843,258],['HEB 240',240,240,83.2,106,11260,938,3923,327],
+   ['HEB 260',260,260,93.0,118,14920,1150,5135,395],['HEB 280',280,280,103,131,19270,1380,6595,471],
+   ['HEB 300',300,300,117,149,25170,1680,8563,571],['HEB 320',320,300,127,161,30820,1930,9239,616],
+   ['HEB 340',340,300,134,171,36660,2160,9690,646],['HEB 360',360,300,142,181,43190,2400,10140,676],
+   ['HEB 400',400,300,155,198,57680,2880,10820,721],['HEB 450',450,300,171,218,79890,3550,11720,781],
+   ['HEB 500',500,300,187,239,107200,4290,12620,842],['HEB 600',600,300,212,270,171000,5700,13530,902]
+ ]},
+ HA:{nome:'Perfil H — HEA (DIN 1025 / EN 10365)',head:PERF_HEAD,rows:[
+   ['HEA 100',96,100,16.7,21.2,349,72.8,134,26.8],['HEA 120',114,120,19.9,25.3,606,106,231,38.5],
+   ['HEA 140',133,140,24.7,31.4,1033,155,389,55.6],['HEA 160',152,160,30.4,38.8,1673,220,616,76.9],
+   ['HEA 180',171,180,35.5,45.3,2510,294,925,103],['HEA 200',190,200,42.3,53.8,3692,389,1336,134],
+   ['HEA 220',210,220,50.5,64.3,5410,515,1955,178],['HEA 240',230,240,60.3,76.8,7763,675,2769,231],
+   ['HEA 260',250,260,68.2,86.8,10450,836,3668,282],['HEA 280',270,280,76.4,97.3,13670,1010,4763,340],
+   ['HEA 300',290,300,88.3,113,18260,1260,6310,421],['HEA 320',310,300,97.6,124,22930,1480,6985,466],
+   ['HEA 340',330,300,105,133,27690,1680,7440,496],['HEA 360',350,300,112,143,33090,1890,7890,526],
+   ['HEA 400',390,300,125,159,45070,2310,8560,571],['HEA 450',440,300,140,178,63720,2900,9470,631],
+   ['HEA 500',490,300,155,198,86970,3550,10370,691],['HEA 600',590,300,178,226,141200,4790,11270,751]
+ ]},
+ HM:{nome:'Perfil H — HEM (pesado, DIN 1025 / EN 10365)',head:PERF_HEAD,rows:[
+   ['HEM 100',120,106,41.8,53.2,1140,190,399,75.3],['HEM 120',140,126,52.1,66.4,2020,288,703,112],
+   ['HEM 140',160,146,63.2,80.6,3290,411,1140,157],['HEM 160',180,166,76.2,97.1,5100,566,1760,212],
+   ['HEM 180',200,186,88.9,113,7480,748,2580,277],['HEM 200',220,206,103,131,10640,967,3650,354],
+   ['HEM 220',240,226,117,149,14600,1220,5010,444],['HEM 240',270,248,157,200,24290,1800,8150,657],
+   ['HEM 260',290,268,172,220,31310,2160,10450,780],['HEM 280',310,288,189,240,39550,2550,13160,914],
+   ['HEM 300',340,310,238,303,59200,3480,19400,1250],['HEM 320',359,309,245,312,68130,3800,19710,1280],
+   ['HEM 340',377,309,248,316,76370,4050,19710,1280],['HEM 360',395,308,250,319,84870,4300,19520,1270],
+   ['HEM 400',432,307,256,326,104100,4820,19340,1260],['HEM 450',478,307,263,335,131500,5500,19340,1260],
+   ['HEM 500',524,306,270,344,161900,6180,19150,1250],['HEM 600',620,305,285,364,237400,7660,18980,1240]
+ ]}
+};
+
+/* Guia de Normas — Maquinação & QA. Linhas: [Norma, Título/Âmbito, Aplicação, Valores/Classes] */
+const GUIA_HEAD=['Norma','Título / Âmbito','Aplicação prática','Valores / Classes críticas'];
+const GUIA=[
+ {titulo:'1 · Tolerâncias dimensionais e geométricas (GD&T)',head:GUIA_HEAD,rows:[
+   ['EN ISO 2768-1','Tolerâncias gerais — dimensões lineares e angulares','Cotas sem tolerância indicada; marca-se "ISO 2768-m" no desenho','Classes f, m, c, v. Ex. 30–120 mm: f ±0,15 · m ±0,3 · c ±0,8 · v ±1,5 mm'],
+   ['EN ISO 2768-2','Tolerâncias geométricas gerais (forma/posição)','Retitude, planicidade, perpendicularidade, simetria, batimento sem quadro individual','Classes H, K, L. Ex. retitude 30–100 mm: H 0,1 · K 0,2 · L 0,4 mm'],
+   ['EN ISO 1101','GD&T — tolerâncias geométricas','Forma, orientação, localização e batimento; quadro de controlo + datums (ISO 5459)','11 símbolos (planicidade, posição, batimento…)'],
+   ['EN ISO 286-1 / -2','Sistema ISO de limites e ajustamentos','Furos/veios; ajustamentos H7/g6, H7/p6…','Graus IT01–IT18; letras A–ZC (furo) / a–zc (veio); furo-base H (EI=0)'],
+   ['EN ISO 13920','Tolerâncias gerais de construções soldadas (ed. 2023)','Conjuntos soldados sem tolerância individual','4 classes lineares/angulares A–D e de forma/posição E–H (A/E fina → D/H grosseira)'],
+   ['EN ISO 9013','Corte térmico — classificação e tolerâncias','Oxicorte, plasma e laser: qualidade da aresta cortada','Tolerância de perpendicularidade u e rugosidade Rz5 por faixas de espessura; classes de qualidade']
+ ]},
+ {titulo:'2 · Acabamento superficial e rugosidade',nota:'A série <b>EN ISO 21920</b> (2021) substituiu a ISO 1302, ISO 4287 e ISO 4288, retiradas no fim de 2021. As antigas ainda surgem em desenhos legados.',head:GUIA_HEAD,rows:[
+   ['EN ISO 21920-1','Indicação da textura da superfície (símbolos)','Símbolo no desenho (novo símbolo-raiz)','Substitui a ISO 1302'],
+   ['EN ISO 21920-2','Termos, definições e parâmetros de perfil','Define os parâmetros medidos','Ra, Rz, Rt, Rq, Rp, Rv… (substitui a ISO 4287)'],
+   ['EN ISO 21920-3','Operadores de especificação (regras e filtros)','Comprimento de amostragem, regras de decisão','Substitui a ISO 4288'],
+   ['ISO 4287 / 4288 (legado)','Parâmetros e regras do método de perfil','Compatibilidade com desenhos antigos','Retiradas em 2021; mantidas por referência'],
+   ['Parâmetros (uso)','Ra média aritmética · Rz altura máx. (5 compr.) · Rt altura total','Especificar acabamento funcional (vedação, deslize)','Indicativo: torneamento acab. Ra 0,8–1,6 · retificação Ra 0,2–0,8 · desbaste Ra 6,3–12,5 µm']
+ ]},
+ {titulo:'3 · Certificação de materiais e ensaios mecânicos/químicos',head:GUIA_HEAD,rows:[
+   ['EN 10204','Tipos de documentos de inspeção (certificado do material)','Certificado de material (MTC) exigido na compra','2.1 declaração de conformidade (sem resultados) · 2.2 relatório de ensaio (inspeção não específica) · 3.1 certificado específico validado por dept. independente do fabricante · 3.2 validado por terceira parte/cliente'],
+   ['EN 10025-2','Aços estruturais laminados a quente','S235 / S275 / S355 em estruturas e peças soldadas','Nº = Re mín (MPa); sufixo JR (+20 °C) / J0 (0 °C) / J2 (−20 °C) = energia Charpy'],
+   ['EN 10088','Aços inoxidáveis','1.4301 (AISI 304), 1.4404 (316L)…','Partes: -1 lista · -2 chapa/banda · -3 produtos longos'],
+   ['EN 10083 / EN ISO 683','Aços para têmpera e revenido','C45, 42CrMo4, 34CrMo4 (veios, engrenagens)','EN ISO 683 é a série ISO equivalente (683-1 não ligados · 683-2 ligados)'],
+   ['EN ISO 6506','Ensaio de dureza Brinell (HBW)','Fundidos, aços moles/médios, peças grandes','Esfera de WC; ex. HBW 10/3000'],
+   ['EN ISO 6507','Ensaio de dureza Vickers (HV)','Universal; camadas finas, tratamentos, micro-dureza','Pirâmide de diamante 136°'],
+   ['EN ISO 6508','Ensaio de dureza Rockwell (HRC/HRB)','Aços temperados (HRC) — rápido na oficina','Escala C: cone de diamante; escala B: esfera'],
+   ['EN ISO 6892-1','Ensaio de tração à temperatura ambiente','Base das propriedades mecânicas do material','Rm, Re / Rp0,2, A% (extensão após rotura)']
+ ]},
+ {titulo:'4 · Controlo de qualidade, inspeção e metrologia',head:GUIA_HEAD,rows:[
+   ['EN ISO 10012','Sistemas de gestão da medição — requisitos','Calibração e confirmação metrológica dos equipamentos de medição','Rastreabilidade a padrões; intervalos de calibração'],
+   ['ISO 2859-1','Planos de amostragem por atributos (AQL)','Inspeção por amostragem de lotes (passa/não passa)','Níveis de inspeção I/II/III; AQL (ex. 0,65 · 1,0 · 2,5 · 4,0)'],
+   ['EN ISO 9712','Qualificação e certificação de pessoal de END','Certificação de inspetores por método','Níveis 1, 2 e 3 (PT, MT, UT, RT…)'],
+   ['EN ISO 3452','END — líquidos penetrantes (PT)','Defeitos superficiais abertos (fissuras) em qualquer material','-1 princípios; sensibilidade por sistema'],
+   ['EN ISO 17638','END — partículas magnéticas (MT)','Defeitos superficiais/subsuperficiais em materiais ferromagnéticos','Magnetização; avaliação por EN ISO 23278'],
+   ['EN ISO 17640','END — ultrassons de soldaduras (UT)','Defeitos internos em cordões de soldadura','Níveis de ensaio A, B, C, D (A→D = mais exigente)'],
+   ['EN ISO 3834','Requisitos de qualidade em soldadura por fusão','Sistema de qualidade do fabricante soldador','-2 abrangentes · -3 normais · -4 elementares'],
+   ['EN ISO 5817','Níveis de qualidade de imperfeições em soldadura (ed. 2023)','Critérios de aceitação de defeitos em peças soldadas','3 níveis: B (mais exigente), C, D; espessura ≥ 0,5 mm']
+ ]},
+ {titulo:'5 · Roscas e elementos normalizados',head:GUIA_HEAD,rows:[
+   ['ISO 68-1','Perfil básico da rosca métrica ISO','Geometria fundamental da rosca','Ângulo de flanco 60°'],
+   ['ISO 261','Rosca métrica de uso geral — plano geral','Seleção de roscas e passos (grosso/fino)','Designação M + ø (× passo no passo fino)'],
+   ['ISO 262','Seleção de diâmetros e passos preferenciais','Fixadores correntes (parafusos e porcas)','Subconjunto recomendado da ISO 261'],
+   ['ISO 965','Tolerâncias das roscas métricas','Classe de roscagem (aperto/folga)','6H (porca) / 6g (parafuso); nº = grau, letra = posição; 6H/6g corrente'],
+   ['Regra prática','Broca de abertura de rosca','Furação antes de roscar (passo grosso)','ø broca ≈ ø nominal − passo (ex.: M8×1,25 → 6,8 mm)']
+ ]}
+];
+
+/* Dados de corte — valores-guia indicativos (reescritos de referência de oficina) */
+const CUT={
+  groups:[['aco_baixo','Aço baixa resist. (Rm≤800)'],['aco_alto','Aço alta resist. (Rm>800)'],
+          ['inox','Aço inoxidável'],['ff','Ferro fundido (≤250 HB)'],
+          ['al','Ligas de alumínio'],['cu','Ligas de cobre']],
+  proc:{
+    torn:{name:'Torneamento',feed:'f 0,1–0,5 mm/volta · ap 0,3–5 mm',vc:{
+      aco_baixo:{hss:[40,80],mc:[200,350]},aco_alto:{hss:[30,60],mc:[100,200]},
+      inox:{hss:[30,60],mc:[80,200]},ff:{hss:[20,35],mc:[100,300]},
+      al:{hss:[120,180],mc:[400,800]},cu:{hss:[100,125],mc:[150,300]}}},
+    furar:{name:'Furação',feed:'f 0,05–0,4 mm/volta (↑ com Ø)',vc:{
+      aco_baixo:{hss:[40,40],mc:[90,90]},aco_alto:{hss:[20,20],mc:[80,80]},
+      inox:{hss:[12,12],mc:[40,40]},ff:{hss:[20,20],mc:[100,100]},
+      al:{hss:[45,45],mc:[180,180]},cu:{hss:[60,60],mc:[200,200]}}},
+    fresar:{name:'Fresagem',feed:'fz 0,05–0,20 mm/dente',vc:{
+      aco_baixo:{hss:[50,100],mc:[200,400]},aco_alto:{hss:[30,60],mc:[150,300]},
+      inox:{hss:[15,30],mc:[150,300]},ff:{hss:[25,40],mc:[150,300]},
+      al:{hss:[50,150],mc:[400,800]},cu:{hss:[50,100],mc:[200,400]}}}
+  }
+};
+
+/* Calculadoras (fórmulas). compute(v) -> {rows:[[label,val]], verdict?} */
+const CALCS=[
+ {id:'binario',grp:'Dimensionamento',name:'Binário de aperto de parafuso',
+  note:'T = K·F·d, com pré-carga F = frac·Rp0,2·Aₛ. K≈0,2 (a seco), ≈0,14 (lubrificado) — indicativo.',
+  inputs:[{id:'d',label:'ø nominal d',unit:'mm',def:8},{id:'As',label:'Área resistente Aₛ',unit:'mm²',def:36.6},
+   {id:'cls',label:'Classe',type:'select',def:'640',opts:[['240','4.6'],['300','5.6'],['640','8.8'],['900','10.9'],['1080','12.9']]},
+   {id:'frac',label:'Fração de pré-carga',unit:'×Rp0,2',def:0.7},{id:'K',label:'Coeficiente K',unit:'',def:0.2}],
+  compute:v=>{const cls=+v.cls,Fi=v.frac*cls*v.As,T=v.K*Fi*v.d/1000;
+    return {rows:[['Limite Rp0,2 (classe)',cls+' MPa'],['Pré-carga F',(Fi/1000).toFixed(2)+' kN'],['Binário de aperto T',T.toFixed(1)+' N·m']]};}},
+ {id:'veio',grp:'Dimensionamento',name:'Veio à torção (ø mínimo)',
+  note:'d = ∛(16·T/(π·τadm)). τadm indicativo conforme material e segurança.',
+  inputs:[{id:'T',label:'Binário T',unit:'N·m',def:100},{id:'tau',label:'τ admissível',unit:'MPa',def:40}],
+  compute:v=>{const d=Math.cbrt(16*v.T*1000/(Math.PI*v.tau));return {rows:[['ø mínimo do veio',d.toFixed(1)+' mm']]};}},
+ {id:'chaveta',grp:'Dimensionamento',name:'Verificação de chaveta',
+  note:'Aproximado. F=2·T/d; corte τ=F/(b·L); esmagamento σ=F/((h/2)·L).',
+  inputs:[{id:'T',label:'Binário T',unit:'N·m',def:120},{id:'d',label:'ø veio',unit:'mm',def:40},
+   {id:'b',label:'Largura b',unit:'mm',def:12},{id:'h',label:'Altura h',unit:'mm',def:8},{id:'L',label:'Comprimento L',unit:'mm',def:50},
+   {id:'sadm',label:'σ esmag. adm.',unit:'MPa',def:100},{id:'tadm',label:'τ corte adm.',unit:'MPa',def:60}],
+  compute:v=>{const F=2*v.T*1000/v.d,tau=F/(v.b*v.L),sig=F/((v.h/2)*v.L),ok=tau<=v.tadm&&sig<=v.sadm;
+    return {rows:[['Força no flanco F',F.toFixed(0)+' N'],['Tensão de corte τ',tau.toFixed(1)+' MPa (adm '+v.tadm+')'],['Tensão de esmagamento σ',sig.toFixed(1)+' MPa (adm '+v.sadm+')']],
+      verdict:{text:ok?'Verifica — dentro dos admissíveis':'Não verifica — rever L, b×h ou material',cls:ok?'rt-folga':'rt-aperto'}};}},
+ {id:'mola',grp:'Dimensionamento',name:'Mola helicoidal de compressão',
+  note:'k = G·d⁴/(8·D³·n). G≈81 500 MPa (aço de mola).',
+  inputs:[{id:'dw',label:'ø do fio d',unit:'mm',def:2},{id:'D',label:'ø médio D',unit:'mm',def:16},
+   {id:'n',label:'Espiras ativas n',unit:'',def:6},{id:'G',label:'Módulo G',unit:'MPa',def:81500},{id:'x',label:'Flecha (opcional)',unit:'mm',def:10}],
+  compute:v=>{const k=v.G*Math.pow(v.dw,4)/(8*Math.pow(v.D,3)*v.n),rows=[['Constante k',k.toFixed(2)+' N/mm']];
+    if(v.x>0)rows.push(['Força para flecha '+v.x+' mm',(k*v.x).toFixed(1)+' N']);return {rows};}},
+ {id:'potcorte',grp:'Maquinagem',name:'Potência de corte',
+  note:'Fc=kc·ap·f; Pc=Fc·vc/60. kc (força específica) indicativo: ~2000 N/mm² aço, ~800 Al.',
+  inputs:[{id:'vc',label:'Velocidade vc',unit:'m/min',def:200},{id:'ap',label:'Profundidade ap',unit:'mm',def:2},
+   {id:'f',label:'Avanço f',unit:'mm',def:0.2},{id:'kc',label:'Força específica kc',unit:'N/mm²',def:2000}],
+  compute:v=>{const Fc=v.kc*v.ap*v.f,Pc=Fc*v.vc/60000;return {rows:[['Força de corte Fc',Fc.toFixed(0)+' N'],['Potência de corte Pc',Pc.toFixed(2)+' kW']]};}},
+ {id:'tempomaq',grp:'Maquinagem',name:'Tempo de maquinagem',
+  note:'t = L·i/(f·n). Torneamento/furação axial.',
+  inputs:[{id:'L',label:'Comprimento L',unit:'mm',def:100},{id:'f',label:'Avanço f',unit:'mm/volta',def:0.2},
+   {id:'n',label:'Rotação n',unit:'rpm',def:1000},{id:'i',label:'Nº de passagens',unit:'',def:1}],
+  compute:v=>{const t=v.L*v.i/(v.f*v.n);return {rows:[['Tempo de corte',t.toFixed(2)+' min  ('+(t*60).toFixed(0)+' s)']]};}},
+ {id:'nesting',grp:'Maquinagem',name:'Aproveitamento de barra (1D)',
+  note:'Peças por barra considerando a espessura de corte (kerf).',
+  inputs:[{id:'Lp',label:'Comprimento da peça',unit:'mm',def:120},{id:'kerf',label:'Espessura de corte',unit:'mm',def:2},
+   {id:'Lb',label:'Comprimento da barra',unit:'mm',def:3000},{id:'N',label:'Nº de peças',unit:'',def:100}],
+  compute:v=>{const ppb=Math.floor((v.Lb+v.kerf)/(v.Lp+v.kerf));
+    if(ppb<=0)return{rows:[['—','Barra menor que a peça']]};
+    const barras=Math.ceil(v.N/ppb),usado=ppb*v.Lp+(ppb-1)*v.kerf,sucata=v.Lb-usado;
+    return {rows:[['Peças por barra',ppb],['Barras necessárias',barras],['Sucata por barra',sucata.toFixed(0)+' mm ('+(sucata/v.Lb*100).toFixed(1)+'%)']]};}},
+ {id:'custo',grp:'Maquinagem',name:'Custo de peça',
+  note:'Custo = material + tempo-máquina, com margem.',
+  inputs:[{id:'massa',label:'Massa da peça',unit:'kg',def:1},{id:'pkg',label:'Preço do material',unit:'€/kg',def:2},
+   {id:'tmin',label:'Tempo de máquina',unit:'min',def:15},{id:'ph',label:'Custo-hora máquina',unit:'€/h',def:30},{id:'marg',label:'Margem',unit:'%',def:20}],
+  compute:v=>{const cm=v.massa*v.pkg,cq=v.tmin/60*v.ph,sub=cm+cq,tot=sub*(1+v.marg/100);
+    return {rows:[['Custo material',cm.toFixed(2)+' €'],['Custo máquina',cq.toFixed(2)+' €'],['Subtotal',sub.toFixed(2)+' €'],['Total c/ margem',tot.toFixed(2)+' €']]};}},
+ {id:'cavilhas',grp:'Maquinagem',name:'Peças por cavilha / nº de cavilhas',
+  note:'A cavilha é a barra de onde se cortam as peças. Consumo por peça = comprimento da peça + compensação + ponta. Dá quantas peças saem de cada cavilha e quantas cavilhas são precisas.',
+  inputs:[{id:'nPecas',label:'Nº de peças a produzir',unit:'',def:100},
+   {id:'lPeca',label:'Comprimento da peça',unit:'mm',def:50},
+   {id:'comp',label:'Compensação',unit:'mm',def:10},
+   {id:'ponta',label:'Ponta',unit:'mm',def:1},
+   {id:'lCav',label:'Comprimento da cavilha (barra)',unit:'mm',def:3000}],
+  compute:v=>{const consumo=v.lPeca+v.comp+v.ponta;
+    if(consumo<=0)return{rows:[['—','Define o comprimento da peça']]};
+    const ppc=Math.floor(v.lCav/consumo);
+    if(ppc<=0)return{rows:[['Consumo por peça',consumo.toFixed(1)+' mm'],['—','A cavilha é mais curta que uma peça']]};
+    const nCav=Math.ceil(v.nPecas/ppc),sobra=v.lCav-ppc*consumo;
+    return {rows:[
+      ['Consumo por peça',v.lPeca+'+'+v.comp+'+'+v.ponta+' = '+consumo.toFixed(1)+' mm'],
+      ['Peças por cavilha',ppc],
+      ['Cavilhas necessárias',nCav+'  (p/ '+v.nPecas+' peças)'],
+      ['Sobra por cavilha',sobra.toFixed(0)+' mm']
+    ]};}},
+ {id:'engren',grp:'Transmissão',name:'Engrenagem cilíndrica (dentes retos)',
+  note:'d=m·z; a=m·(z₁+z₂)/2; i=z₂/z₁.',
+  inputs:[{id:'m',label:'Módulo m',unit:'mm',def:2},{id:'z1',label:'Dentes z₁',unit:'',def:20},{id:'z2',label:'Dentes z₂',unit:'',def:40}],
+  compute:v=>{const d1=v.m*v.z1,d2=v.m*v.z2,a=v.m*(v.z1+v.z2)/2,i=v.z2/v.z1;
+    return {rows:[['ø primitivo d₁',d1.toFixed(1)+' mm'],['ø primitivo d₂',d2.toFixed(1)+' mm'],['Distância entre eixos a',a.toFixed(1)+' mm'],['Relação i',i.toFixed(3)]]};}},
+ {id:'correia',grp:'Transmissão',name:'Correia / polias',
+  note:'i=D₂/D₁; n₂=n₁·D₁/D₂; L≈2C+π(D₁+D₂)/2+(D₂−D₁)²/(4C).',
+  inputs:[{id:'D1',label:'ø polia motriz D₁',unit:'mm',def:100},{id:'D2',label:'ø polia movida D₂',unit:'mm',def:200},
+   {id:'C',label:'Distância entre eixos C',unit:'mm',def:500},{id:'n1',label:'Rotação n₁',unit:'rpm',def:1450}],
+  compute:v=>{const i=v.D2/v.D1,n2=v.n1*v.D1/v.D2,L=2*v.C+Math.PI*(v.D1+v.D2)/2+Math.pow(v.D2-v.D1,2)/(4*v.C);
+    return {rows:[['Relação i',i.toFixed(3)],['Rotação n₂',n2.toFixed(0)+' rpm'],['Comprimento da correia L',L.toFixed(0)+' mm']]};}},
+ {id:'peso',grp:'Material e geometria',name:'Peso de material',
+  note:'Volume × densidade. Escolhe o material (densidade preenche-se, editável). Barra hexagonal/quadrada: o campo principal é a medida entre faces / o lado.',
+  inputs:[{id:'mat',label:'Material',type:'select',def:'aco',
+    opts:[['aco','Aço'],['inox','Aço inoxidável'],['al','Alumínio'],['cu','Cobre'],['latao','Latão'],['bronze','Bronze'],['ff','Ferro fundido'],['ti','Titânio'],['mg','Magnésio'],['zn','Zinco']],
+    presets:{aco:{rho:7.85},inox:{rho:8.00},al:{rho:2.70},cu:{rho:8.96},latao:{rho:8.47},bronze:{rho:8.80},ff:{rho:7.20},ti:{rho:4.51},mg:{rho:1.74},zn:{rho:7.14}}},
+   {id:'tipo',label:'Geometria',type:'select',def:'redondo',opts:[['redondo','Barra redonda'],['quadrada','Barra quadrada'],['hex','Barra hexagonal'],['chapa','Chapa/bloco'],['tubo','Tubo']]},
+   {id:'D',label:'ø / lado / entre faces',unit:'mm',def:20},{id:'di',label:'ø interior (tubo)',unit:'mm',def:10},
+   {id:'larg',label:'Largura (chapa)',unit:'mm',def:50},{id:'esp',label:'Espessura (chapa)',unit:'mm',def:5},
+   {id:'L',label:'Comprimento',unit:'mm',def:1000},{id:'rho',label:'Densidade ρ',unit:'kg/dm³',def:7.85}],
+  compute:v=>{let Vmm;
+    if(v.tipo==='redondo')Vmm=Math.PI/4*v.D*v.D*v.L;
+    else if(v.tipo==='quadrada')Vmm=v.D*v.D*v.L;
+    else if(v.tipo==='hex')Vmm=(Math.sqrt(3)/2)*v.D*v.D*v.L;
+    else if(v.tipo==='tubo')Vmm=Math.PI/4*(v.D*v.D-v.di*v.di)*v.L;
+    else Vmm=v.larg*v.esp*v.L;
+    const Vdm=Vmm/1e6,massa=Vdm*v.rho;
+    return {rows:[['Volume',Vdm.toFixed(3)+' dm³'],['Massa',massa.toFixed(3)+' kg ('+(massa*1000).toFixed(0)+' g)'],['Massa por metro',(massa/(v.L/1000)).toFixed(3)+' kg/m']]};}},
+ {id:'stackup',grp:'Material e geometria',name:'Cadeia de cotas (stack-up)',
+  note:'Pior caso = soma das tolerâncias. Estatístico (RSS) = √(Σtol²).',
+  inputs:[{id:'tols',label:'Tolerâncias ± (uma por linha, mm)',type:'textarea',def:'0.1\n0.05\n0.2\n0.1'}],
+  compute:v=>{const arr=String(v.tols).split('\n').map(s=>parseFloat(s.replace(',','.'))).filter(x=>!isNaN(x));
+    if(!arr.length)return{rows:[['—','Introduz as tolerâncias']]};
+    const wc=arr.reduce((a,b)=>a+Math.abs(b),0),rss=Math.sqrt(arr.reduce((a,b)=>a+b*b,0));
+    return {rows:[['Nº de cotas',arr.length],['Pior caso','±'+wc.toFixed(3)+' mm'],['Estatístico (RSS)','±'+rss.toFixed(3)+' mm']]};}},
+ {id:'chapa',grp:'Material e geometria',name:'Aproveitamento de chapa (nesting)',
+  note:'Empacotamento em grelha (linhas×colunas), melhor das 2 orientações. Redondos e livres usam a caixa envolvente — redondos em disposição alternada cabem mais do que a grelha indica.',
+  inputs:[{id:'fmt',label:'Formato da peça',type:'select',def:'retangular',
+    opts:[['quadrado','Quadrado'],['retangular','Retangular'],['redondo','Redondo'],['livre','Livre (caixa envolvente)']]},
+   {id:'a',label:'Lado / Largura / ø',unit:'mm',def:100},
+   {id:'b',label:'Comprimento (retang./livre)',unit:'mm',def:200},
+   {id:'gap',label:'Espaçamento entre peças',unit:'mm',def:5},
+   {id:'marg',label:'Margem da chapa',unit:'mm',def:10},
+   {id:'chW',label:'Largura da chapa',unit:'mm',def:1000},
+   {id:'chL',label:'Comprimento da chapa',unit:'mm',def:2000},
+   {id:'nPecas',label:'Nº de peças a produzir (0 = ignorar)',unit:'',def:0}],
+  compute:v=>{
+    let w,h,area;
+    if(v.fmt==='quadrado'){w=h=v.a;area=v.a*v.a;}
+    else if(v.fmt==='redondo'){w=h=v.a;area=Math.PI/4*v.a*v.a;}
+    else {w=v.a;h=v.b;area=v.a*v.b;}
+    const uW=v.chW-2*v.marg, uL=v.chL-2*v.marg;
+    if(uW<=0||uL<=0)return{rows:[['—','Margem maior que a chapa']]};
+    const grid=(pw,ph)=>{const c=Math.floor((uW+v.gap)/(pw+v.gap)),r=Math.floor((uL+v.gap)/(ph+v.gap));return{n:Math.max(0,c)*Math.max(0,r),c:Math.max(0,c),r:Math.max(0,r)};};
+    const g1=grid(w,h),g2=grid(h,w),best=g1.n>=g2.n?g1:g2;
+    if(best.n<=0)return{rows:[['—','A peça não cabe na chapa']]};
+    const util=best.n*area/(v.chW*v.chL)*100;
+    const rows=[['Peças por chapa',best.n],['Disposição',best.c+' × '+best.r+(best===g2?'  (peça rodada 90°)':'')],
+      ['Área útil usada',util.toFixed(1)+' %']];
+    if(v.nPecas>0){const nch=Math.ceil(v.nPecas/best.n);rows.push(['Chapas necessárias',nch+'  (p/ '+v.nPecas+' peças)'],['Peças a mais',(nch*best.n-v.nPecas)]);}
+    return {rows};}},
+ {id:'print3d',grp:'Impressão 3D',name:'Filamento e custo (impressão 3D)',
+  note:'Escolhe o material (densidade e preço preenchem-se, mas podes editar). O tempo depende do slicer — não é calculado.',
+  inputs:[{id:'massa',label:'Massa da peça',unit:'g',def:50},
+   {id:'mat',label:'Material',type:'select',def:'PLA',
+    opts:[['PLA','PLA'],['PETG','PETG'],['ABS','ABS'],['ASA','ASA'],['TPU','TPU (flexível)'],['PA','PA / Nylon'],['PC','PC'],['PLACF','PLA-CF (fibra carbono)']],
+    presets:{PLA:{rho:1.24,pkg:20},PETG:{rho:1.27,pkg:22},ABS:{rho:1.04,pkg:20},ASA:{rho:1.07,pkg:28},TPU:{rho:1.21,pkg:32},PA:{rho:1.14,pkg:38},PC:{rho:1.20,pkg:35},PLACF:{rho:1.30,pkg:40}}},
+   {id:'rho',label:'Densidade do filamento',unit:'g/cm³',def:1.24},
+   {id:'dia',label:'ø do filamento',unit:'mm',def:1.75},{id:'pkg',label:'Preço do rolo',unit:'€/kg',def:20}],
+  compute:v=>{const A=Math.PI/4*v.dia*v.dia,rho_mm=v.rho/1000,Lmm=v.massa/(rho_mm*A),custo=v.massa/1000*v.pkg;
+    return {rows:[['Comprimento de filamento',(Lmm/1000).toFixed(1)+' m'],['Custo de material',custo.toFixed(2)+' €']]};}},
+ {id:'verifmedida',grp:'Metrologia',name:'Verificação de medida (passa / não passa)',
+  note:'Dá a cota nominal, os desvios do desenho (superior e inferior) e a medida real; diz se está conforme. Para ajustamentos ISO, lê os desvios na calculadora ISO 286.',
+  inputs:[{id:'nom',label:'Cota nominal',unit:'mm',def:25},{id:'dsup',label:'Desvio superior',unit:'mm',def:0.021},
+   {id:'dinf',label:'Desvio inferior',unit:'mm',def:0},{id:'real',label:'Medida real',unit:'mm',def:25.010}],
+  compute:v=>{const a=v.nom+v.dsup,b=v.nom+v.dinf,lo=Math.min(a,b),hi=Math.max(a,b),ok=v.real>=lo&&v.real<=hi,tol=hi-lo;
+    const rows=[['Limite inferior',lo.toFixed(3)+' mm'],['Limite superior',hi.toFixed(3)+' mm'],
+      ['Amplitude de tolerância',(tol*1000).toFixed(0)+' µm'],['Medida real',v.real+' mm']];
+    if(ok)rows.push(['Margem ao limite +próximo',Math.min(v.real-lo,hi-v.real).toFixed(3)+' mm']);
+    else rows.push(['Fora por',(v.real>hi?(v.real-hi):(lo-v.real)).toFixed(3)+' mm ('+(v.real>hi?'acima':'abaixo')+')']);
+    return {rows,verdict:{text:ok?'Conforme — passa ✓':'Não conforme — não passa ✗',cls:ok?'rt-folga':'rt-aperto'},svg:tolBandSVG(v.nom,lo,hi,v.real)};}}
+];
+
+/* =========================================================================
+   STATE  (favoritos / histórico — localStorage com fallback em memória)
+   ========================================================================= */
+const Store = (()=>{
+  let mem={fav:[],hist:[]};
+  function load(){
+    try{ const r=localStorage.getItem('engmec'); if(r) mem=JSON.parse(r); }catch(e){}
+    return mem;
+  }
+  function save(){ try{ localStorage.setItem('engmec',JSON.stringify(mem)); }catch(e){} }
+  load();
+  return {
+    favs:()=>mem.fav, hist:()=>mem.hist,
+    addFav:(o)=>{ if(!mem.fav.find(x=>x.id===o.id)){mem.fav.unshift(o);save();} },
+    delFav:(id)=>{ mem.fav=mem.fav.filter(x=>x.id!==id);save(); },
+    isFav:(id)=>!!mem.fav.find(x=>x.id===id),
+    addHist:(o)=>{ mem.hist=mem.hist.filter(x=>x.id!==o.id); mem.hist.unshift(o); if(mem.hist.length>40)mem.hist.pop(); save(); },
+    clearHist:()=>{ mem.hist=[]; save(); }
+  };
+})();
+
+/* =========================================================================
+   UI
+   ========================================================================= */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=(s)=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+/* ---- Lote 1: cópia, toast, ordenação de tabelas ---- */
+function showToast(msg){const t=$('#toast');if(!t)return;t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),1700);}
+function copyText(txt){
+  const ok=()=>showToast('Copiado: '+txt);
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(ok).catch(()=>fallback());}
+  else fallback();
+  function fallback(){try{const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();ok();}catch(e){showToast('Não foi possível copiar');}}
+}
+function sortTable(table,col,th){
+  const tb=table.querySelector('tbody');if(!tb)return;
+  const dir=th._dir===1?-1:1;
+  table.querySelectorAll('thead th').forEach(h=>{if(h!==th)h._dir=0;const a=h.querySelector('.ar');if(a)a.remove();});
+  th._dir=dir;
+  const num=s=>{const m=String(s).replace(/\s/g,'').replace(',','.').match(/-?\d+(\.\d+)?/);return m?parseFloat(m[0]):NaN;};
+  [...tb.querySelectorAll('tr')].sort((a,b)=>{
+    const x=(a.children[col]||{}).textContent||'',y=(b.children[col]||{}).textContent||'';
+    const nx=num(x),ny=num(y);
+    return ((!isNaN(nx)&&!isNaN(ny))?(nx-ny):x.trim().localeCompare(y.trim(),'pt'))*dir;
+  }).forEach(r=>tb.appendChild(r));
+  const ar=document.createElement('span');ar.className='ar';ar.textContent=dir===1?'▲':'▼';th.appendChild(ar);
+}
+function enhanceTable(table,opts){
+  if(!table)return; opts=opts||{};
+  table.querySelectorAll('thead th').forEach((th,i)=>{if(!th._srt){th._srt=true;th.classList.add('srt');th.addEventListener('click',()=>sortTable(table,i,th));}});
+  if(opts.noCopy)return;
+  const tb=table.querySelector('tbody');
+  if(tb&&!tb._cpy){tb._cpy=true;tb.addEventListener('click',e=>{
+    const tr=e.target.closest('tr');if(!tr||!tr.children.length)return;
+    [...tb.querySelectorAll('tr.sel')].forEach(r=>r.classList.remove('sel'));tr.classList.add('sel');
+    const cells=[...tr.children].map(td=>td.textContent.replace(/\s+/g,' ').trim());
+    copyText(opts.copy?opts.copy(cells):cells[opts.copyIndex||0]);
+  });}
+}
+
+function go(page){
+  $$('.page').forEach(p=>p.classList.remove('active'));
+  const el=$('#page-'+page); if(el)el.classList.add('active');
+  $$('#nav a').forEach(a=>a.classList.toggle('active',a.dataset.page===page));
+  $('#sidebar').classList.remove('open'); $('#backdrop').classList.remove('open');
+  window.scrollTo(0,0);
+  if(page==='favoritos')renderFavs();
+  if(page==='historico')renderHist();
+  if(page==='calcs')showHub();
+}
+$('#nav').addEventListener('click',e=>{const a=e.target.closest('a');if(a){go(a.dataset.page);}});
+$('#menubtn').onclick=()=>{$('#sidebar').classList.toggle('open');$('#backdrop').classList.toggle('open');};
+$('#backdrop').onclick=()=>go($$('#nav a.active')[0]?.dataset.page||'home');
+
+/* HOME grid */
+$('#homeGrid').innerHTML=DATA.categories.map(c=>
+  `<div class="card" style="--cc:${c.col||'#3b9eff'}" data-go="${c.id}"><div class="ic-tile" style="--cc:${c.col||'#3b9eff'}">${c.ic}</div><h4>${esc(c.t)}</h4><p>${esc(c.p)}</p></div>`).join('');
+$('#homeGrid').addEventListener('click',e=>{const c=e.target.closest('[data-go]');if(c)go(c.dataset.go);});
+
+/* ---------- Calculadora ---------- */
+const GRADES=['01','0','1','2','3','4','5','6','7','8','9','10','11','12','13','14','15','16','17','18'];
+const HOLE_LETTERS=['A','B','C','D','E','F','G','H','JS','K','M','N','P','R','S','T','U'];
+const SHAFT_LETTERS=['a','b','c','d','e','f','g','h','js','k','m','n','p','r','s','t','u','v','x','z'];
+function fillSel(sel,arr,def){ sel.innerHTML=arr.map(v=>`<option ${v==def?'selected':''}>${v}</option>`).join(''); }
+fillSel($('#cHoleL'),HOLE_LETTERS,'H'); fillSel($('#cHoleG'),GRADES.filter(g=>+g>=5||g==='5'),'7');
+fillSel($('#cShaftL'),SHAFT_LETTERS,'g'); fillSel($('#cShaftG'),GRADES.filter(g=>+g>=5),'6');
+$('#cHoleG').value='7'; $('#cShaftG').value='6';
+const PRESETS=[['H7','g6'],['H7','h6'],['H7','k6'],['H7','m6'],['H7','p6'],['H7','n6'],['H8','f7'],['H11','c11']];
+$('#cPresets').innerHTML=PRESETS.map(p=>`<button class="chip" data-h="${p[0]}" data-s="${p[1]}">${p[0]}/${p[1]}</button>`).join('');
+$('#cPresets').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;
+  const hl=b.dataset.h.replace(/[0-9]+$/,''),hg=b.dataset.h.match(/[0-9]+$/)[0];
+  const sl=b.dataset.s.replace(/[0-9]+$/,''),sg=b.dataset.s.match(/[0-9]+$/)[0];
+  $('#cHoleL').value=hl;$('#cHoleG').value=hg;$('#cShaftL').value=sl;$('#cShaftG').value=sg;runCalc();});
+
+function fmtDev(x){ return (x>0?'+':'')+x.toFixed(0); }
+function fmtMm(x){ return x.toFixed(3); }
+function runCalc(){
+  const dn=parseFloat($('#cNom').value);
+  const hl=$('#cHoleL').value, hg=$('#cHoleG').value, sl=$('#cShaftL').value, sg=$('#cShaftG').value;
+  const box=$('#cResult');
+  if(!dn||dn<=0||dn>500){ box.innerHTML='<div class="empty">Diâmetro deve estar entre 0 e 500 mm.</div>'; return; }
+  const r=ISO.fit(dn,hl,hg,sl,sg);
+  if(r.err){ box.innerHTML=`<div class="empty">${esc(r.err)}</div>`; return; }
+  const holeTag=`${hl}${hg}`, shaftTag=`${sl}${sg}`, fitTag=`Ø${dn} ${holeTag}/${shaftTag}`;
+  const tt=r.type, cls=tt==='folga'?'rt-folga':tt==='aperto'?'rt-aperto':'rt-incerto';
+  const tlabel=tt==='folga'?'Ajustamento com FOLGA':tt==='aperto'?'Ajustamento com APERTO':'Ajustamento INCERTO (transição)';
+  // sumário conforme tipo
+  let summ;
+  if(tt==='folga') summ=`<div class="fs"><div class="lab">Folga máxima</div><div class="val">${r.maxClear} µm</div></div>
+      <div class="fs"><div class="lab">Folga mínima</div><div class="val">${r.minClear} µm</div></div>`;
+  else if(tt==='aperto') summ=`<div class="fs"><div class="lab">Aperto máximo</div><div class="val">${-r.minClear} µm</div></div>
+      <div class="fs"><div class="lab">Aperto mínimo</div><div class="val">${-r.maxClear} µm</div></div>`;
+  else summ=`<div class="fs"><div class="lab">Folga máxima</div><div class="val">${r.maxClear} µm</div></div>
+      <div class="fs"><div class="lab">Aperto máximo</div><div class="val">${-r.minClear} µm</div></div>`;
+  const notes=r.notes.length?`<div class="note warn" style="margin-top:12px">⚠ ${r.notes.map(esc).join(' · ')}</div>`:'';
+  box.innerHTML=`
+    <div class="res-head">
+      <div class="ft">${esc(fitTag)}</div>
+      <div class="res-type ${cls}">${tlabel}</div>
+    </div>
+    <div class="res-cols">
+      <div class="res-col">
+        <h5>Furo ${esc(holeTag)} · IT=${r.ITh} µm</h5>
+        <div class="kv"><span class="k">Desvio superior (ES)</span><span class="v">${fmtDev(r.ES)} µm</span></div>
+        <div class="kv"><span class="k">Desvio inferior (EI)</span><span class="v">${fmtDev(r.EI)} µm</span></div>
+        <div class="kv"><span class="k">Dim. máxima</span><span class="v">${fmtMm(r.holeMax)}</span></div>
+        <div class="kv"><span class="k">Dim. mínima</span><span class="v">${fmtMm(r.holeMin)}</span></div>
+      </div>
+      <div class="res-col">
+        <h5>Veio ${esc(shaftTag)} · IT=${r.ITs} µm</h5>
+        <div class="kv"><span class="k">Desvio superior (es)</span><span class="v">${fmtDev(r.es)} µm</span></div>
+        <div class="kv"><span class="k">Desvio inferior (ei)</span><span class="v">${fmtDev(r.ei)} µm</span></div>
+        <div class="kv"><span class="k">Dim. máxima</span><span class="v">${fmtMm(r.shaftMax)}</span></div>
+        <div class="kv"><span class="k">Dim. mínima</span><span class="v">${fmtMm(r.shaftMin)}</span></div>
+      </div>
+    </div>
+    <div class="fit-summary">${summ}</div>
+    ${zoneSVG(r)}
+    ${assemblySVG(r)}
+    ${notes}`;
+  // histórico
+  Store.addHist({id:'fit:'+fitTag,type:'Ajustamento',label:fitTag,
+    detail:tlabel, page:'calc', data:{dn,hl,hg,sl,sg}});
+  updateFavBtn(fitTag);
+}
+function updateFavBtn(fitTag){
+  const b=$('#cFav'); const id='fit:'+fitTag;
+  b.classList.toggle('on',Store.isFav(id));
+  b.textContent=(Store.isFav(id)?'★ Guardado':'★ Guardar');
+}
+$('#cFav').onclick=()=>{
+  const dn=parseFloat($('#cNom').value);
+  const fitTag=`Ø${dn} ${$('#cHoleL').value}${$('#cHoleG').value}/${$('#cShaftL').value}${$('#cShaftG').value}`;
+  const id='fit:'+fitTag;
+  if(Store.isFav(id))Store.delFav(id);
+  else Store.addFav({id,type:'Ajustamento',label:fitTag,page:'calc',
+    data:{dn,hl:$('#cHoleL').value,hg:$('#cHoleG').value,sl:$('#cShaftL').value,sg:$('#cShaftG').value}});
+  updateFavBtn(fitTag);
+};
+$('#cRun').onclick=runCalc;
+['cNom','cHoleL','cHoleG','cShaftL','cShaftG'].forEach(id=>$('#'+id).addEventListener('change',runCalc));
+
+// Diagrama de zonas de tolerância (SVG) — com escala µm e cotas em mm
+function zoneSVG(r){
+  const W=580,H=240,padX=92,top=28,bot=H-38;
+  const all=[r.ES,r.EI,r.es,r.ei,0];
+  let max=Math.max(...all),min=Math.min(...all);
+  const pad=(max-min)*0.15||2; max+=pad; min-=pad;
+  const span=(max-min)||1, scale=(bot-top)/span;
+  const y=(dev)=>bot - (dev-min)*scale;
+  const barW=150, gap=70;
+  const hx=padX+10, sx=hx+barW+gap;
+  const yES=y(r.ES),yEI=y(r.EI),yes=y(r.es),yei=y(r.ei),y0=y(0);
+  function rect(x,ytop,ybot,fill,stroke){return `<rect x="${x}" y="${Math.min(ytop,ybot)}" width="${barW}" height="${Math.abs(ybot-ytop)||2}" fill="${fill}" stroke="${stroke}" stroke-width="1.5" rx="2"/>`;}
+  // ticks de escala µm (0 e extremos)
+  const ticks=[r.ES,r.EI,r.es,r.ei,0].filter((v,i,a)=>a.indexOf(v)===i);
+  const grid=ticks.map(v=>`<line x1="${padX}" y1="${y(v)}" x2="${W-16}" y2="${y(v)}" stroke="#263340" stroke-width="1"/>
+     <text x="${padX-8}" y="${y(v)+4}" fill="#6b7785" font-size="10" text-anchor="end" font-family="monospace">${v>0?'+':''}${v}</text>`).join('');
+  return `<svg class="zone" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">
+    ${grid}
+    <line x1="${padX}" y1="${y0}" x2="${W-16}" y2="${y0}" stroke="#5a6b7c" stroke-dasharray="5 3" stroke-width="1.5"/>
+    <text x="${W-16}" y="${y0-6}" fill="#8a98a6" font-size="10" text-anchor="end" font-family="monospace">linha zero · Ø${r.dn}</text>
+    <text x="${padX-8}" y="16" fill="#6b7785" font-size="10" text-anchor="end" font-family="monospace">µm</text>
+    ${rect(hx,yES,yEI,'rgba(59,158,255,.28)','#3b9eff')}
+    ${rect(sx,yes,yei,'rgba(251,191,36,.25)','#fbbf24')}
+    <text x="${hx+barW/2}" y="${H-16}" fill="#9cd0ff" font-size="12" text-anchor="middle" font-family="monospace">Furo ${esc(r.holeL+r.holeG)}</text>
+    <text x="${hx+barW/2}" y="${H-4}" fill="#6b7785" font-size="10" text-anchor="middle" font-family="monospace">${fmtMm(r.holeMin)}–${fmtMm(r.holeMax)}</text>
+    <text x="${sx+barW/2}" y="${H-16}" fill="#ffd97a" font-size="12" text-anchor="middle" font-family="monospace">Veio ${esc(r.shaftL+r.shaftG)}</text>
+    <text x="${sx+barW/2}" y="${H-4}" fill="#6b7785" font-size="10" text-anchor="middle" font-family="monospace">${fmtMm(r.shaftMin)}–${fmtMm(r.shaftMax)}</text>
+    <text x="${hx+barW+5}" y="${yES+4}" fill="#9cd0ff" font-size="11" font-family="monospace">${fmtDev(r.ES)}</text>
+    <text x="${hx+barW+5}" y="${yEI+4}" fill="#9cd0ff" font-size="11" font-family="monospace">${fmtDev(r.EI)}</text>
+    <text x="${sx+barW+5}" y="${yes+4}" fill="#ffd97a" font-size="11" font-family="monospace">${fmtDev(r.es)}</text>
+    <text x="${sx+barW+5}" y="${yei+4}" fill="#ffd97a" font-size="11" font-family="monospace">${fmtDev(r.ei)}</text>
+  </svg>`;
+}
+// Montagem esquemática: veio a entrar no furo (folga/aperto radial exagerado)
+function assemblySVG(r){
+  const W=560,H=200,mid=100,Rs=42;
+  const gp=r.type==='folga'?12:r.type==='aperto'?-10:4, Rh=Rs+gp;
+  const col=r.type==='folga'?'#34d399':r.type==='aperto'?'#f87171':'#fbbf24';
+  const bandY=mid-Math.max(Rh,Rs), bandH=Math.abs(gp)||1, band2Y=mid+Math.min(Rh,Rs);
+  const cap=r.type==='folga'?('Folga '+r.minClear+'–'+r.maxClear+' µm'):
+    r.type==='aperto'?('Aperto '+(-r.maxClear)+'–'+(-r.minClear)+' µm'):
+    ('Transição — folga máx '+r.maxClear+' / aperto máx '+(-r.minClear)+' µm');
+  return `<div style="margin-top:14px"><div style="font-size:12px;color:var(--txt3);margin-bottom:4px">Montagem esquemática — veio a entrar no furo (folga/aperto radial exagerado)</div>
+  <svg class="zone" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">
+    <rect x="250" y="22" width="292" height="156" fill="#222c38" stroke="#3b4a5c"/>
+    <rect x="248" y="${mid-Rh}" width="296" height="${2*Rh}" fill="#0f1419"/>
+    <line x1="248" y1="${mid-Rh}" x2="542" y2="${mid-Rh}" stroke="#3b9eff" stroke-width="2.5"/>
+    <line x1="248" y1="${mid+Rh}" x2="542" y2="${mid+Rh}" stroke="#3b9eff" stroke-width="2.5"/>
+    <rect x="34" y="${mid-Rs}" width="328" height="${2*Rs}" rx="7" fill="rgba(251,191,36,.22)" stroke="#fbbf24" stroke-width="2.5"/>
+    <rect x="255" y="${bandY}" width="104" height="${bandH}" fill="${col}" opacity="0.85"/>
+    <rect x="255" y="${band2Y}" width="104" height="${bandH}" fill="${col}" opacity="0.85"/>
+    <line x1="20" y1="${mid}" x2="544" y2="${mid}" stroke="#5a6b7c" stroke-dasharray="6 4"/>
+    <text x="150" y="${mid-Rs-10}" fill="#ffd97a" font-size="12" text-anchor="middle" font-family="monospace">Veio ${esc(r.shaftL+r.shaftG)}</text>
+    <text x="432" y="40" fill="#9cd0ff" font-size="12" text-anchor="middle" font-family="monospace">Furo ${esc(r.holeL+r.holeG)}</text>
+    <text x="307" y="193" fill="${col}" font-size="11.5" text-anchor="middle" font-family="monospace">${esc(cap)}</text>
+  </svg></div>`;
+}
+
+/* ---------- Seletor de norma (ISO 286 / ISO 2768) ---------- */
+function isoToolSwitch(){const v=$('#isoTool').value;
+  $('#iso286').style.display=v==='286'?'block':'none';
+  $('#iso2768').style.display=v==='2768'?'block':'none';}
+$('#isoTool').addEventListener('change',isoToolSwitch);
+const G2=[[0.5,3,{f:0.05,m:0.1,c:0.2,v:null}],[3,6,{f:0.05,m:0.1,c:0.3,v:0.5}],[6,30,{f:0.1,m:0.2,c:0.5,v:1}],
+  [30,120,{f:0.15,m:0.3,c:0.8,v:1.5}],[120,400,{f:0.2,m:0.5,c:1.2,v:2.5}],[400,1000,{f:0.3,m:0.8,c:2,v:4}],
+  [1000,2000,{f:0.5,m:1.2,c:3,v:6}],[2000,4000,{f:null,m:2,c:4,v:8}]];
+function g2SVG(nom,tol,lo,hi,real){
+  const W=560,H=150,dLo=lo-tol*0.9,dHi=hi+tol*0.9,span=(dHi-dLo)||1;
+  const X=v=>60+(v-dLo)/span*440, yB=58,hB=34;
+  const hasR=!isNaN(real), xr=hasR?Math.max(56,Math.min(504,X(real))):null;
+  const inTol=hasR&&real>=lo&&real<=hi, rc=inTol?'#34d399':'#f87171';
+  let marker='';
+  if(hasR)marker=`<line x1="${xr}" y1="34" x2="${xr}" y2="${yB+hB+8}" stroke="${rc}" stroke-width="2.5"/>
+     <path d="M${xr-6},30 L${xr+6},30 L${xr},40 Z" fill="${rc}"/>
+     <text x="${xr}" y="24" fill="${rc}" font-size="11" text-anchor="middle" font-family="monospace">real ${real}</text>`;
+  return `<div style="margin-top:14px"><div style="font-size:12px;color:var(--txt3);margin-bottom:4px">Zona de tolerância (ISO 2768)</div>
+  <svg class="zone" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">
+    <rect x="${X(lo)}" y="${yB}" width="${X(hi)-X(lo)}" height="${hB}" fill="rgba(52,211,153,.18)" stroke="#34d399" stroke-width="2" rx="3"/>
+    <text x="${(X(lo)+X(hi))/2}" y="${yB+hB/2+4}" fill="#34d399" font-size="12" text-anchor="middle" font-family="monospace">±${tol} mm</text>
+    <line x1="${X(nom)}" y1="${yB-12}" x2="${X(nom)}" y2="${yB+hB+12}" stroke="#9cd0ff" stroke-dasharray="5 3" stroke-width="2"/>
+    <text x="${X(nom)}" y="${yB+hB+26}" fill="#9cd0ff" font-size="11" text-anchor="middle" font-family="monospace">nom ${nom}</text>
+    <text x="${X(lo)}" y="${yB-8}" fill="#8aa0b4" font-size="11" text-anchor="middle" font-family="monospace">${lo.toFixed(3)}</text>
+    <text x="${X(hi)}" y="${yB-8}" fill="#8aa0b4" font-size="11" text-anchor="middle" font-family="monospace">${hi.toFixed(3)}</text>
+    ${marker}
+  </svg></div>`;
+}
+function tolBandSVG(nom,lo,hi,real){
+  const tol=(hi-lo)/2||0.001,W=560,H=150,dLo=lo-tol*0.9,dHi=hi+tol*0.9,span=(dHi-dLo)||1;
+  const X=v=>60+(v-dLo)/span*440,yB=58,hB=34;
+  const hasR=!isNaN(real),xr=hasR?Math.max(56,Math.min(504,X(real))):null;
+  const inTol=hasR&&real>=lo&&real<=hi,rc=inTol?'#34d399':'#f87171';
+  let marker='';
+  if(hasR)marker=`<line x1="${xr}" y1="34" x2="${xr}" y2="${yB+hB+8}" stroke="${rc}" stroke-width="2.5"/><path d="M${xr-6},30 L${xr+6},30 L${xr},40 Z" fill="${rc}"/><text x="${xr}" y="24" fill="${rc}" font-size="11" text-anchor="middle" font-family="monospace">real ${real}</text>`;
+  return `<div style="margin-top:14px"><div style="font-size:12px;color:var(--txt3);margin-bottom:4px">Zona de tolerância</div><svg class="zone" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet"><rect x="${X(lo)}" y="${yB}" width="${X(hi)-X(lo)}" height="${hB}" fill="rgba(52,211,153,.18)" stroke="#34d399" stroke-width="2" rx="3"/><line x1="${X(nom)}" y1="${yB-12}" x2="${X(nom)}" y2="${yB+hB+12}" stroke="#9cd0ff" stroke-dasharray="5 3" stroke-width="2"/><text x="${X(nom)}" y="${yB+hB+26}" fill="#9cd0ff" font-size="11" text-anchor="middle" font-family="monospace">nom ${nom}</text><text x="${X(lo)}" y="${yB-8}" fill="#8aa0b4" font-size="11" text-anchor="middle" font-family="monospace">${lo.toFixed(3)}</text><text x="${X(hi)}" y="${yB-8}" fill="#8aa0b4" font-size="11" text-anchor="middle" font-family="monospace">${hi.toFixed(3)}</text>${marker}</svg></div>`;
+}
+function g2Calc(){
+  const nom=parseFloat($('#g2Nom').value),cls=$('#g2Cls').value,out=$('#g2Out');
+  if(isNaN(nom)||nom<=0){out.innerHTML='<div class="empty">Introduz a cota.</div>';return;}
+  let band=G2.find(b=>nom>b[0]&&nom<=b[1]); if(!band&&nom<=0.5)band=G2[0];
+  if(!band){out.innerHTML='<div class="empty">Fora da gama (0,5–4000 mm).</div>';return;}
+  const tol=band[2][cls];
+  if(tol==null){out.innerHTML='<div class="empty">Classe '+cls+' não definida nesta faixa.</div>';return;}
+  const lo=nom-tol,hi=nom+tol;
+  let head=`<div class="res-head"><div class="ft" style="font-size:20px">±${tol} mm</div></div>`;
+  let body=`<div class="kv"><span class="k">Faixa nominal</span><span class="v">${band[0]}–${band[1]} mm</span></div>
+    <div class="kv"><span class="k">Classe</span><span class="v">ISO 2768-${cls}</span></div>
+    <div class="kv"><span class="k">Limite mínimo</span><span class="v">${lo.toFixed(3)} mm</span></div>
+    <div class="kv"><span class="k">Limite máximo</span><span class="v">${hi.toFixed(3)} mm</span></div>`;
+  const real=parseFloat($('#g2Real').value);
+  let verdict='';
+  if(!isNaN(real)){const ok=real>=lo&&real<=hi;
+    verdict=`<div class="res-type ${ok?'rt-folga':'rt-aperto'}" style="margin-bottom:12px;display:inline-block">${ok?'Dentro da tolerância ✓':'Fora da tolerância ✗'}</div>`;
+    body+=`<div class="kv"><span class="k">Medida real</span><span class="v">${real} mm (desvio ${(real-nom>0?'+':'')+(real-nom).toFixed(3)})</span></div>`;}
+  out.innerHTML=verdict+head+body+g2SVG(nom,tol,lo,hi,real);
+}
+['g2Nom','g2Cls','g2Real'].forEach(id=>$('#'+id).addEventListener('input',g2Calc));
+g2Calc();
+
+/* ---------- Normas ---------- */
+const nCats=[...new Set(DATA.normas.map(n=>n.cat))].sort();
+$('#nCat').innerHTML='<option value="">Todas as áreas</option>'+nCats.map(c=>`<option>${c}</option>`).join('');
+function stBadge(st){return st==='of'?'<span class="badge b-of">oficial</span>':st==='verificar'?'<span class="badge b-nc">verificar</span>':'<span class="badge b-ind">indicativo</span>';}
+function renderNormas(){
+  const q=($('#nFilter').value||'').toLowerCase(), org=$('#nOrg').value, cat=$('#nCat').value;
+  const rows=DATA.normas.filter(n=>{
+    const hay=`${n.org} ${n.num} ${n.title} ${n.app} ${n.cat}`.toLowerCase();
+    return (!q||hay.includes(q))&&(!org||n.org===org)&&(!cat||n.cat===cat);
+  });
+  $('#nTable').innerHTML=`<thead><tr><th>Norma</th><th>Título</th><th>Aplicação</th><th>Área</th><th>Estado</th></tr></thead><tbody>`+
+    rows.map(n=>`<tr style="cursor:pointer" data-norm="${esc(n.org+' '+n.num)}"><td class="mono"><b>${n.org} ${n.num}</b> <span style="color:var(--accent);font-size:11px">ficha ›</span></td><td>${esc(n.title)}</td>
+      <td style="color:var(--txt2)">${esc(n.app)}</td><td>${esc(n.cat)}</td><td>${stBadge(n.st)}</td></tr>`).join('')+
+    `</tbody>`;
+  $('#nCount').textContent=`${rows.length} de ${DATA.normas.length} normas`;
+  enhanceTable($('#nTable'),{noCopy:true});
+}
+function refTableHTML(id){
+  const t=REFTBL[id]; if(!t) return '';
+  return `<h5 class="ml">${esc(t.titulo)} <span class="badge b-ind">ilustrativo</span></h5>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr>${t.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead>
+    <tbody>${t.rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${i?'mono':''}">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+    <p style="font-size:12px;color:var(--txt3);margin-top:6px">${esc(t.nota)}</p>`;
+}
+function openNorm(key){
+  const n=DATA.normas.find(x=>(x.org+' '+x.num)===key); if(!n) return;
+  const d=NORM_DETAIL[key];
+  const resumo = d?d.resumo:n.app;
+  const box=$('#modalBox');
+  const linkBtn = d&&d.link ? `<button class="btn" style="width:auto;margin-top:14px" data-nav="${d.link}">Abrir secção relacionada →</button>`:'';
+  box.innerHTML=`
+    <div class="mh">
+      <div><div class="mono">${esc(n.org)} ${esc(n.num)}</div><div class="mt">${esc(n.title)}</div></div>
+      <button class="close" id="mClose">✕</button>
+    </div>
+    <div class="mbody">
+      <div style="display:flex;gap:8px;margin-bottom:12px">${stBadge(n.st)}<span class="chip" style="font-size:11px">${esc(n.cat)}</span></div>
+      <h5 class="ml">Resumo técnico</h5>
+      <p style="font-size:14px;color:var(--txt);line-height:1.55">${esc(resumo)}</p>
+      <h5 class="ml">Aplicação</h5>
+      <p style="font-size:14px;color:var(--txt2)">${esc(d?d.uso:n.app)}</p>
+      ${d&&d.tabela?refTableHTML(d.tabela):''}
+      <h5 class="ml">Fonte oficial</h5>
+      <p style="font-size:13px;color:var(--txt2)">Confirmar a edição em vigor: ${n.org==='ISO'?'<a href="https://www.iso.org" target="_blank" rel="noopener">iso.org</a>':n.org==='EN'?'<a href="https://www.cencenelec.eu" target="_blank" rel="noopener">CEN</a> / <a href="https://www.ipq.pt" target="_blank" rel="noopener">IPQ</a>':n.org==='NP'?'<a href="https://www.ipq.pt" target="_blank" rel="noopener">IPQ</a>':'<a href="https://www.dinmedia.de" target="_blank" rel="noopener">DIN Media</a>'}</p>
+      ${linkBtn}
+    </div>`;
+  $('#modalBack').classList.add('open');
+  $('#mClose').onclick=closeModal;
+}
+function closeModal(){ $('#modalBack').classList.remove('open'); }
+$('#modalBack').addEventListener('click',e=>{ if(e.target.id==='modalBack')closeModal(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape')closeModal(); });
+$('#nTable').addEventListener('click',e=>{const tr=e.target.closest('[data-norm]'); if(tr)openNorm(tr.dataset.norm);});
+document.body.addEventListener('click',e=>{const b=e.target.closest('[data-nav]'); if(b){closeModal();go(b.dataset.nav);}});
+['nFilter','nOrg','nCat'].forEach(id=>$('#'+id).addEventListener('input',renderNormas));
+renderNormas();
+
+/* ---------- Tabelas por norma (seletor) ---------- */
+function genTableHTML(t){
+  return `<h4 style="font-size:14px;margin:4px 0 8px">${esc(t.titulo)} ${t.badge||''}</h4>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr>${t.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead>
+    <tbody>${t.rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${(i&&t.mono!==false)?'mono':''}">${esc(String(c))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+    ${t.nota?`<p style="font-size:12px;color:var(--txt3);margin-top:6px">${esc(t.nota)}</p>`:''}`;
+}
+function buildNormTable(key,nom){
+  if(key==='t2768lin'||key==='t2768form'||key==='trough')return Object.assign({badge:'<span class="badge b-ind">ilustrativo</span>'},REFTBL[key]);
+  if(key==='threads')return {titulo:'ISO 261/262 · rosca métrica (passo grosso)',nota:'d₃ ≈ núcleo; Aₛ área resistente; broca ≈ ø − passo.',head:['Rosca','Passo','Broca','d₂','d₃','Aₛ (mm²)'],rows:DATA.threads.map(t=>[t.d,t.p.toFixed(2),(parseFloat(t.d.slice(1))-t.p).toFixed(2),t.d2.toFixed(3),t.d3.toFixed(3),t.As])};
+  if(key==='bolts')return {titulo:'ISO 898-1 · classes de parafusos',nota:'Rm resistência à tração; Re limite de elasticidade.',head:['Classe','Rm','Re / Rp0,2','Observações'],rows:DATA.bolts.map(b=>[b.cl,b.rm,b.re,b.obs]),mono:false};
+  if(key==='keys')return {titulo:'DIN 6885-1 · chavetas paralelas',nota:'t₁ profundidade no veio; t₂ no cubo.',head:['ø veio (mm)','b × h','t₁','t₂'],rows:KEYS.map(k=>[k[0],k[1],k[2],k[3]])};
+  // dinâmica ISO 286
+  const fits=[['H','7','g','6'],['H','7','h','6'],['H','7','k','6'],['H','7','m','6'],['H','7','n','6'],['H','7','p','6'],['H','8','f','7'],['H','11','c','11']];
+  return {titulo:'ISO 286 · ajustamentos comuns @ Ø'+nom+' mm',nota:'Desvios em µm, calculados pelas fórmulas ISO 286-1. Muda o diâmetro para ver outros valores.',
+    head:['Ajustamento','Furo ES/EI','Veio es/ei','Tipo'],
+    rows:fits.map(f=>{const r=ISO.fit(nom,f[0],f[1],f[2],f[3]);const tag=f[0]+f[1]+'/'+f[2]+f[3];
+      if(r.err)return [tag,'—','—','fora de gama'];
+      const s=x=>(x>0?'+':'')+x;
+      return [tag, s(r.ES)+' / '+s(r.EI), s(r.es)+' / '+s(r.ei), r.type];})};
+}
+const NTABLE_OPTS=[['iso286','ISO 286 — Ajustamentos comuns (por diâmetro)'],['t2768lin','ISO 2768-1 — Tolerâncias gerais lineares'],
+  ['t2768form','ISO 2768-2 — Tolerâncias gerais de forma'],['trough','ISO 1302 / 21920 — Rugosidade'],
+  ['threads','ISO 261/262 — Rosca métrica'],['bolts','ISO 898-1 — Classes de parafusos'],['keys','DIN 6885 — Chavetas']];
+$('#tbSel').innerHTML=NTABLE_OPTS.map(o=>`<option value="${o[0]}">${esc(o[1])}</option>`).join('');
+function renderNormTable(){
+  const key=$('#tbSel').value;
+  $('#tbNom').style.display = key==='iso286'?'inline-block':'none';
+  const nom=parseFloat($('#tbNom').value)||25;
+  $('#tbOut').innerHTML=genTableHTML(buildNormTable(key,nom));
+  enhanceTable($('#tbOut').querySelector('table'),{copyIndex:0});
+}
+$('#tbSel').addEventListener('change',renderNormTable);
+$('#tbNom').addEventListener('input',renderNormTable);
+renderNormTable();
+
+/* ---------- Guia de Normas (QA / Maquinação) ---------- */
+$('#guiaSel').innerHTML=GUIA.map((s,i)=>`<option value="${i}">${esc(s.titulo)}</option>`).join('')+'<option value="all">Todas as secções</option>';
+function guiaSectionHTML(s){
+  return `<h3 class="sec">${esc(s.titulo)}</h3>${s.nota?`<div class="note info">${s.nota}</div>`:''}
+    <div class="tbl-wrap"><table class="tbl"><thead><tr>${s.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead>
+    <tbody>${s.rows.map(r=>`<tr><td class="mono"><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td style="color:var(--txt2)">${esc(r[2])}</td><td style="color:var(--txt2)">${esc(r[3])}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function renderGuia(){
+  const sel=$('#guiaSel').value, q=($('#guiaFilter').value||'').toLowerCase();
+  let list = sel==='all'?GUIA:GUIA.filter((s,i)=>String(i)===sel);
+  list = list.map(s=>Object.assign({},s,{rows:q?s.rows.filter(r=>r.join(' ').toLowerCase().includes(q)):s.rows})).filter(s=>s.rows.length);
+  $('#guiaOut').innerHTML=list.length?list.map(guiaSectionHTML).join(''):'<div class="empty">Sem resultados. Limpa o filtro ou muda de secção.</div>';
+  $('#guiaOut').querySelectorAll('table.tbl').forEach(t=>enhanceTable(t,{copyIndex:0}));
+  const shown=list.reduce((a,s)=>a+s.rows.length,0), total=GUIA.reduce((a,s)=>a+s.rows.length,0);
+  $('#guiaCount').textContent=`${shown} de ${total} normas`;
+}
+$('#guiaSel').addEventListener('change',renderGuia);
+$('#guiaFilter').addEventListener('input',renderGuia);
+renderGuia();
+
+/* ---------- Perfis normalizados ---------- */
+$('#perfSel').innerHTML=Object.keys(PERFIS).map(k=>`<option value="${k}">${esc(PERFIS[k].nome)}</option>`).join('');
+function renderPerfis(){
+  const t=PERFIS[$('#perfSel').value], q=($('#perfFilter').value||'').toLowerCase();
+  const rows=t.rows.filter(r=>r.join(' ').toLowerCase().includes(q));
+  $('#perfTable').innerHTML=`<thead><tr>${t.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>`+
+    rows.map(r=>`<tr>${r.map((c,i)=>`<td class="mono">${i===0?'<b>'+esc(String(c))+'</b>':esc(String(c))}</td>`).join('')}</tr>`).join('')+`</tbody>`;
+  $('#perfCount').textContent=`${rows.length} de ${t.rows.length} perfis`;
+  enhanceTable($('#perfTable'),{copy:c=>`${c[0]} — ${c[3]} kg/m · A ${c[4]} cm² · Ix ${c[5]} cm⁴ · Iy ${c[7]} cm⁴`});
+  if(rows.length)drawProfile(rows[0],$('#perfSel').value);
+}
+function drawProfile(row,key){
+  const EBc='#3b9eff', EFc='rgba(59,158,255,.16)', DCc='#9aa7b4';
+  const h=+row[1], b=+row[2], shape=(key==='U')?'U':'I';
+  const cx=150, cy=108, scale=150/Math.max(h,b), w=b*scale, ht=h*scale, x0=cx-w/2, y0=cy-ht/2;
+  const R=(x,y,ww,hh)=>`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(1,ww).toFixed(1)}" height="${Math.max(1,hh).toFixed(1)}" fill="${EFc}" stroke="${EBc}" stroke-width="1.5"/>`;
+  let s='';
+  if(shape==='I'){const tf=Math.max(5,ht*0.09),tw=Math.max(4,w*0.12);s+=R(x0,y0,w,tf)+R(x0,y0+ht-tf,w,tf)+R(cx-tw/2,y0+tf,tw,ht-2*tf);}
+  else{const tw=Math.max(5,w*0.16),tf=Math.max(5,ht*0.10);s+=R(x0,y0,tw,ht)+R(x0,y0,w,tf)+R(x0,y0+ht-tf,w,tf);}
+  const xh=x0+w+16;
+  s+=`<line x1="${xh}" y1="${y0}" x2="${xh}" y2="${y0+ht}" stroke="${DCc}"/><line x1="${xh-4}" y1="${y0}" x2="${xh+4}" y2="${y0}" stroke="${DCc}"/><line x1="${xh-4}" y1="${y0+ht}" x2="${xh+4}" y2="${y0+ht}" stroke="${DCc}"/><text x="${xh+6}" y="${cy+4}" fill="${DCc}" font-size="11" font-family="monospace">h ${h}</text>`;
+  const yb=y0+ht+18;
+  s+=`<line x1="${x0}" y1="${yb}" x2="${x0+w}" y2="${yb}" stroke="${DCc}"/><line x1="${x0}" y1="${yb-4}" x2="${x0}" y2="${yb+4}" stroke="${DCc}"/><line x1="${x0+w}" y1="${yb-4}" x2="${x0+w}" y2="${yb+4}" stroke="${DCc}"/><text x="${cx}" y="${yb+14}" fill="${DCc}" font-size="11" text-anchor="middle" font-family="monospace">b ${b}</text>`;
+  s+=`<text x="${cx}" y="18" fill="${EBc}" font-size="12" text-anchor="middle" font-family="monospace">${esc(row[0])}</text>`;
+  $('#perfDraw').innerHTML=`<svg class="zone" viewBox="0 0 300 240" style="max-width:330px" preserveAspectRatio="xMidYMid meet">${s}</svg>`;
+}
+$('#perfSel').addEventListener('change',renderPerfis);
+$('#perfFilter').addEventListener('input',renderPerfis);
+$('#perfTable').addEventListener('click',e=>{const tr=e.target.closest('tbody tr');if(!tr||!tr.children.length)return;const c=[...tr.children].map(td=>td.textContent.trim());drawProfile([c[0],c[1],c[2]],$('#perfSel').value);});
+renderPerfis();
+
+/* ---------- GD&T ---------- */
+$('#gTable').innerHTML=`<thead><tr><th>Símbolo</th><th>Característica</th><th>Tipo</th><th>Significado</th><th>Aplicação</th><th>Erro comum</th></tr></thead><tbody>`+
+  DATA.gdt.map(g=>`<tr><td><span class="gdt-sym">${g.s}</span></td><td><b>${esc(g.n)}</b></td>
+    <td>${esc(g.c)}</td><td style="color:var(--txt2)">${esc(g.d)}</td><td style="color:var(--txt2)">${esc(g.e)}</td>
+    <td style="color:var(--txt3);font-size:12.5px">${esc(g.err)}</td></tr>`).join('')+`</tbody>`;
+enhanceTable($('#gTable'),{copyIndex:1});
+
+/* ---------- Materiais ---------- */
+const mFams=[...new Set(DATA.materiais.map(m=>m.fam))];
+$('#mFam').innerHTML='<option value="">Todas as famílias</option>'+mFams.map(f=>`<option>${f}</option>`).join('');
+function renderMats(){
+  const q=($('#mFilter').value||'').toLowerCase(), fam=$('#mFam').value;
+  const rows=DATA.materiais.filter(m=>{
+    const hay=`${m.des} ${m.fam} ${m.norma} ${m.app}`.toLowerCase();
+    return (!q||hay.includes(q))&&(!fam||m.fam===fam);
+  });
+  $('#mGrid').innerHTML=rows.map(m=>`
+    <div class="card" style="cursor:default">
+      <div style="display:flex;justify-content:space-between;align-items:start">
+        <h4 class="mono">${esc(m.des)}</h4>
+        <span class="badge b-ind">indicativo</span>
+      </div>
+      <p style="color:var(--txt3);margin-bottom:8px">${esc(m.fam)} · ${esc(m.norma)}</p>
+      <div class="kv"><span class="k">Rm</span><span class="v">${esc(m.rm)}</span></div>
+      <div class="kv"><span class="k">Re / Rp0,2</span><span class="v">${esc(m.re)}</span></div>
+      <div class="kv"><span class="k">Dureza</span><span class="v">${esc(m.dur)}</span></div>
+      <div class="kv"><span class="k">Densidade</span><span class="v">${esc(m.dens)}</span></div>
+      <p style="font-size:12.5px;color:var(--txt2);margin-top:8px">${esc(m.app)}</p>
+      <p style="font-size:12px;color:var(--txt3);margin-top:4px">TT: ${esc(m.tt)}</p>
+    </div>`).join('')||'<div class="empty">Sem resultados. Limpa o filtro ou escolhe outra família.</div>';
+  $('#mCount').textContent=`${rows.length} de ${DATA.materiais.length} materiais`;
+}
+['mFilter','mFam'].forEach(id=>$('#'+id).addEventListener('input',renderMats));
+renderMats();
+
+/* ---------- Elementos ---------- */
+$('#threadTable').innerHTML=`<thead><tr><th>Rosca</th><th>Passo (mm)</th><th>Broca de rosca (mm)</th><th>ø médio d₂ (mm)</th><th>ø núcleo d₃ (mm)</th><th>Área resist. Aₛ (mm²)</th></tr></thead><tbody>`+
+  DATA.threads.map(t=>{const furo=(parseFloat(t.d.slice(1))-t.p);return `<tr><td class="mono"><b>${t.d}</b></td><td class="mono">${t.p.toFixed(2)}</td>
+    <td class="mono">${furo.toFixed(2)}</td><td class="mono">${t.d2.toFixed(3)}</td><td class="mono">${t.d3.toFixed(3)}</td><td class="mono">${t.As}</td></tr>`;}).join('')+`</tbody>`;
+$('#boltTable').innerHTML=`<thead><tr><th>Classe</th><th>Rm (tração)</th><th>Re / Rp0,2</th><th>Observações</th></tr></thead><tbody>`+
+  DATA.bolts.map(b=>`<tr><td class="mono"><b>${b.cl}</b></td><td class="mono">${b.rm}</td><td class="mono">${b.re}</td>
+    <td style="color:var(--txt2)">${esc(b.obs)}</td></tr>`).join('')+`</tbody>`;
+$('#keyTable').innerHTML=`<thead><tr><th>ø veio d (mm)</th><th>b × h (mm)</th><th>t₁ veio (mm)</th><th>t₂ cubo (mm)</th></tr></thead><tbody>`+
+  KEYS.map(k=>`<tr><td class="mono">${k[0]}</td><td class="mono"><b>${k[1]}</b></td><td class="mono">${k[2]}</td><td class="mono">${k[3]}</td></tr>`).join('')+`</tbody>`;
+$('#hexTable').innerHTML=`<thead><tr><th>Rosca</th><th>Chave s (entre faces)</th><th>e (entre cantos, mín)</th><th>Altura cabeça k</th><th>Altura porca m</th></tr></thead><tbody>`+
+  HEXFAST.map(r=>`<tr><td class="mono"><b>${r[0]}</b></td><td class="mono">${r[1]}</td><td class="mono">${r[2]}</td><td class="mono">${r[3]}</td><td class="mono">${r[4]}</td></tr>`).join('')+`</tbody>`;
+$('#shcsTable').innerHTML=`<thead><tr><th>Rosca</th><th>ø cabeça dk</th><th>Altura cabeça k</th><th>Chave Allen s</th></tr></thead><tbody>`+
+  SHCS.map(r=>`<tr><td class="mono"><b>${r[0]}</b></td><td class="mono">${r[1]}</td><td class="mono">${r[2]}</td><td class="mono">${r[3]}</td></tr>`).join('')+`</tbody>`;
+$('#clearTable').innerHTML=`<thead><tr><th>Rosca</th><th>Fina (H12)</th><th>Média (H13)</th><th>Grosseira (H14)</th></tr></thead><tbody>`+
+  CLEARH.map(r=>`<tr><td class="mono"><b>${r[0]}</b></td><td class="mono">${r[1]}</td><td class="mono">${r[2]}</td><td class="mono">${r[3]}</td></tr>`).join('')+`</tbody>`;
+['#threadTable','#boltTable','#keyTable','#hexTable','#shcsTable','#clearTable'].forEach(s=>enhanceTable($(s),{copyIndex:0}));
+
+/* ---------- Seletor, esquema e validação de elemento ---------- */
+const DC='#9aa7b4', EB='#3b9eff', EF='rgba(59,158,255,.16)', MG='#2a3545', MS='#5a6b7c';
+function dimH(x1,x2,y,lbl){const m=(x1+x2)/2;return `<line x1="${x1}" y1="${y-4}" x2="${x1}" y2="${y+4}" stroke="${DC}"/><line x1="${x2}" y1="${y-4}" x2="${x2}" y2="${y+4}" stroke="${DC}"/><line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${DC}"/><text x="${m}" y="${y+14}" fill="${DC}" font-size="11" text-anchor="middle" font-family="monospace">${lbl}</text>`;}
+function dimV(x,y1,y2,lbl,right){const m=(y1+y2)/2,tx=right?x+6:x-6,anc=right?'start':'end';return `<line x1="${x-4}" y1="${y1}" x2="${x+4}" y2="${y1}" stroke="${DC}"/><line x1="${x-4}" y1="${y2}" x2="${x+4}" y2="${y2}" stroke="${DC}"/><line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="${DC}"/><text x="${tx}" y="${m+4}" fill="${DC}" font-size="11" text-anchor="${anc}" font-family="monospace">${lbl}</text>`;}
+function hexPoly(cx,cy,R){let p=[];for(let i=0;i<6;i++){const a=(90+i*60)*Math.PI/180;p.push((cx+R*Math.cos(a)).toFixed(1)+','+(cy-R*Math.sin(a)).toFixed(1));}return p.join(' ');}
+function svgWrap(inner){return `<div style="margin-bottom:6px"><svg class="zone" viewBox="0 0 440 210" preserveAspectRatio="xMidYMid meet">${inner}</svg></div>`;}
+function threadLines(x,y,w,h){let l='';for(let yy=y+6;yy<y+h;yy+=8)l+=`<line x1="${x}" y1="${yy}" x2="${x+w}" y2="${yy}" stroke="${MS}" stroke-width="1"/>`;return l;}
+function schemHex(d){const cx=108,cy=92,R=46,lf=cx-Math.sqrt(3)/2*R,rf=cx+Math.sqrt(3)/2*R;
+  let s=`<polygon points="${hexPoly(cx,cy,R)}" fill="${EF}" stroke="${EB}" stroke-width="2"/>`;
+  s+=`<circle cx="${cx}" cy="${cy}" r="16" fill="none" stroke="${MS}" stroke-dasharray="3 3"/>`;
+  s+=dimH(lf,rf,cy+R+20,'s '+d[1]); s+=dimV(rf+18,cy-R,cy+R,'e '+d[2],true);
+  s+=`<rect x="250" y="62" width="120" height="44" fill="${MG}" stroke="${EB}" stroke-width="1.5"/>`;
+  s+=`<rect x="290" y="106" width="40" height="80" fill="${MG}" stroke="${MS}"/>`+threadLines(290,106,40,80);
+  s+=dimV(380,62,106,'k '+d[3],true);
+  s+=`<text x="310" y="202" fill="${DC}" font-size="11" text-anchor="middle" font-family="monospace">Rosca ${d[0]}</text>`;
+  s+=`<text x="108" y="18" fill="${EB}" font-size="11" text-anchor="middle" font-family="monospace">vista de frente</text>`;
+  s+=`<text x="310" y="18" fill="${EB}" font-size="11" text-anchor="middle" font-family="monospace">vista de lado</text>`;
+  return svgWrap(s);}
+function schemNut(d){const cx=108,cy=92,R=46,lf=cx-Math.sqrt(3)/2*R,rf=cx+Math.sqrt(3)/2*R;
+  let s=`<polygon points="${hexPoly(cx,cy,R)}" fill="${EF}" stroke="${EB}" stroke-width="2"/>`;
+  s+=`<circle cx="${cx}" cy="${cy}" r="22" fill="#0f1419" stroke="${EB}" stroke-width="1.5"/>`;
+  s+=`<circle cx="${cx}" cy="${cy}" r="27" fill="none" stroke="${MS}" stroke-dasharray="3 3"/>`;
+  s+=dimH(lf,rf,cy+R+20,'s '+d[1]); s+=dimV(rf+18,cy-R,cy+R,'e '+d[2],true);
+  const mh=44;
+  s+=`<rect x="250" y="70" width="110" height="${mh}" fill="${MG}" stroke="${EB}" stroke-width="1.5"/>`;
+  s+=`<line x1="250" y1="${70+mh/2-8}" x2="360" y2="${70+mh/2-8}" stroke="${MS}"/><line x1="250" y1="${70+mh/2+8}" x2="360" y2="${70+mh/2+8}" stroke="${MS}"/>`;
+  s+=dimV(372,70,70+mh,'m '+d[4],true);
+  s+=`<text x="108" y="18" fill="${EB}" font-size="11" text-anchor="middle" font-family="monospace">vista de frente</text>`;
+  s+=`<text x="305" y="18" fill="${EB}" font-size="11" text-anchor="middle" font-family="monospace">vista de lado</text>`;
+  return svgWrap(s);}
+function schemCil(d){
+  let s=`<rect x="150" y="54" width="120" height="54" rx="3" fill="${EF}" stroke="${EB}" stroke-width="2"/>`;
+  s+=`<polygon points="${hexPoly(210,81,16)}" fill="#0f1419" stroke="${MS}" stroke-width="1.5"/>`;
+  s+=`<rect x="190" y="108" width="40" height="80" fill="${MG}" stroke="${MS}"/>`+threadLines(190,108,40,80);
+  s+=dimH(150,270,128,'dk '+d[1]); s+=dimV(282,54,108,'k '+d[2],true);
+  s+=`<text x="210" y="46" fill="${DC}" font-size="11" text-anchor="middle" font-family="monospace">Allen ${d[3]}</text>`;
+  s+=`<text x="210" y="204" fill="${DC}" font-size="11" text-anchor="middle" font-family="monospace">ISO 4762 / DIN 912</text>`;
+  return svgWrap(s);}
+function schemKey(k){const bh=k[1].split('×'),b=parseFloat(bh[0]),h=parseFloat(bh[1]),sc=4.2;
+  const bw=b*sc,hh=h*sc,kx=50,ky=80;
+  let s=`<rect x="${kx}" y="${ky}" width="${bw}" height="${hh}" rx="2" fill="${EF}" stroke="${EB}" stroke-width="2"/>`;
+  s+=dimH(kx,kx+bw,ky+hh+18,'b '+b); s+=dimV(kx-10,ky,ky+hh,'h '+h,false);
+  s+=`<text x="${kx+bw/2}" y="${ky-10}" fill="${DC}" font-size="11" text-anchor="middle" font-family="monospace">chaveta</text>`;
+  // secção do veio com rasgo
+  const cx=320,cy=104,r=62;
+  s+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${MG}" stroke="${MS}" stroke-width="1.5"/>`;
+  const t1=parseFloat(String(k[2]).replace(',','.')),slotW=b*3.2,slotD=t1*3.2;
+  s+=`<rect x="${cx-slotW/2}" y="${cy-r}" width="${slotW}" height="${slotD}" fill="#0f1419" stroke="${EB}" stroke-width="1.5"/>`;
+  s+=dimV(cx+slotW/2+14,cy-r,cy-r+slotD,'t₁ '+k[2],true);
+  s+=`<text x="${cx}" y="26" fill="${DC}" font-size="11" text-anchor="middle" font-family="monospace">veio ${k[0]} · rasgo cubo t₂ ${k[3]}</text>`;
+  return svgWrap(s);}
+
+function populateSize(){
+  const el=$('#fastEl').value, cur=$('#fastSize').value;
+  const opts = el==='chaveta' ? KEYS.map(k=>k[0]) : HEXFAST.map(r=>r[0]);
+  $('#fastSize').innerHTML=opts.map(o=>`<option ${o===cur?'selected':''}>${esc(o)}</option>`).join('');
+  if(!opts.includes(cur)) $('#fastSize').value = el==='chaveta'?opts[0]:'M8';
+  $('#fastHoleWrap').style.display = el==='chaveta'?'none':'block';
+}
+let fastClip='';
+function fastRender(){
+  const el=$('#fastEl').value, size=$('#fastSize').value, box=$('#fastResult');
+  const clip=[]; const kvp=(k,v)=>{clip.push(k+' '+v);return `<div class="kv"><span class="k">${esc(k)}</span><span class="v">${esc(v)}</span></div>`;};
+  const h5=t=>`<h5 style="font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--txt3);margin:14px 0 6px">${esc(t)}</h5>`;
+  let schem='', data='', valid='';
+  if(el==='chaveta'){
+    const k=KEYS.find(r=>r[0]===size)||KEYS[0]; schem=schemKey(k);
+    data=h5('Chaveta paralela (DIN 6885-1)')+kvp('ø do veio',k[0]+' mm')+kvp('Secção b×h',k[1]+' mm')+kvp('Rasgo veio t₁',k[2]+' mm')+kvp('Rasgo cubo t₂',k[3]+' mm');
+  } else {
+    const nd=parseFloat(size.slice(1));
+    const hex=HEXFAST.find(r=>r[0]===size), shcs=SHCS.find(r=>r[0]===size), thr=DATA.threads.find(t=>t.d===size), clr=CLEARH.find(r=>r[0]===size);
+    if(el==='hex' && hex){schem=schemHex(hex); data=h5('Parafuso sextavado (ISO 4014)')+kvp('Chave s',hex[1]+' mm')+kvp('Entre cantos e',hex[2]+' mm')+kvp('Altura cabeça k',hex[3]+' mm');}
+    else if(el==='porca' && hex){schem=schemNut(hex); data=h5('Porca sextavada (ISO 4032)')+kvp('Chave s',hex[1]+' mm')+kvp('Entre cantos e',hex[2]+' mm')+kvp('Altura m',hex[4]+' mm');}
+    else if(el==='cil' && shcs){schem=schemCil(shcs); data=h5('Parafuso cab. cilíndrica (ISO 4762)')+kvp('ø cabeça dk',shcs[1]+' mm')+kvp('Altura k',shcs[2]+' mm')+kvp('Chave Allen',shcs[3]+' mm');}
+    data+=h5('Rosca e furo de passagem');
+    data+= thr ? kvp('Passo',thr.p+' mm')+kvp('Broca de rosca',(nd-thr.p).toFixed(2)+' mm')+kvp('ø núcleo d₃',thr.d3.toFixed(3)+' mm') : kvp('Rosca','—');
+    data+= clr ? kvp('Furo passagem (f/m/l)',clr[1]+' / '+clr[2]+' / '+clr[3]+' mm') : '';
+    const hole=parseFloat($('#fastHole').value);
+    if(!isNaN(hole)&&clr){
+      let v,cls;
+      if(hole<nd){v='Não passa — furo menor que o parafuso';cls='rt-aperto';}
+      else{let serie;
+        if(hole<clr[1]-0.01)serie='mais justo que a série fina';
+        else if(hole<=clr[1]+0.05)serie='série fina';
+        else if(hole<=clr[2]+0.05)serie='≈ série média';
+        else if(hole<=clr[3]+0.05)serie='≈ série larga';
+        else serie='maior que a série larga (folga grande)';
+        v='Passa — '+serie;cls='rt-folga';}
+      valid=`<div class="res-type ${cls}" style="margin-bottom:12px;display:inline-block">${esc(v)} · furo ${hole} mm</div>`;
+    }
+  }
+  fastClip=size+' — '+clip.join(' · ');
+  box.innerHTML=valid+`<div class="res-head"><div class="ft">${esc(size)}</div></div>`+schem+data;
+}
+$('#fastEl').addEventListener('change',()=>{populateSize();fastRender();});
+['fastSize','fastHole'].forEach(id=>$('#'+id).addEventListener('input',fastRender));
+$('#fastCopy').onclick=()=>copyText(fastClip);
+populateSize(); fastRender();
+
+/* ---------- Processos ---------- */
+$('#procGrid').innerHTML=DATA.processos.map(p=>`
+  <div class="card" style="cursor:default">
+    <div class="ci">${p.ic}</div><h4>${esc(p.t)}</h4>
+    <div class="kv"><span class="k">Parâmetros</span></div>
+    <p style="font-size:12.5px;color:var(--txt2)">${esc(p.params)}</p>
+    <div class="kv" style="margin-top:6px"><span class="k">Tolerância típica</span></div>
+    <p style="font-size:12.5px;color:var(--txt2)">${esc(p.tol)}</p>
+    <p style="font-size:12px;color:var(--txt3);margin-top:8px">${esc(p.obs)}</p>
+  </div>`).join('');
+
+/* ---------- Dados de corte / rotação ---------- */
+const PROC_KEYS=Object.keys(CUT.proc);
+$('#rpmProc').innerHTML=PROC_KEYS.map(k=>`<option value="${k}">${CUT.proc[k].name}</option>`).join('');
+$('#rpmMat').innerHTML=CUT.groups.map(g=>`<option value="${g[0]}">${g[1]}</option>`).join('');
+function rpmCalc(){
+  const pk=$('#rpmProc').value, mk=$('#rpmMat').value, tool=$('#rpmTool').value, D=parseFloat($('#rpmD').value);
+  const rng=CUT.proc[pk].vc[mk][tool];
+  const out=$('#rpmOut');
+  if(!D||D<=0){ out.innerHTML='<div class="empty" style="padding:16px">Introduz um diâmetro.</div>'; return; }
+  const nLo=1000*rng[0]/(Math.PI*D), nHi=1000*rng[1]/(Math.PI*D);
+  const vcTxt = rng[0]===rng[1]? `≈ ${rng[0]} m/min` : `${rng[0]}–${rng[1]} m/min`;
+  const nTxt = rng[0]===rng[1]? `≈ ${Math.round(nLo)} rpm` : `${Math.round(nLo)}–${Math.round(nHi)} rpm`;
+  out.innerHTML=`<div class="fit-summary" style="margin:12px 0">
+    <div class="fs"><div class="lab">v<sub>c</sub> recomendada (${tool==='hss'?'HSS':'metal duro'})</div><div class="val">${vcTxt}</div></div>
+    <div class="fs"><div class="lab">Rotação n para Ø${D} mm</div><div class="val">${nTxt}</div></div>
+  </div>
+  <div style="font-size:12.5px;color:var(--txt3)">Avanço: ${esc(CUT.proc[pk].feed)}</div>`;
+}
+['rpmProc','rpmMat','rpmTool','rpmD'].forEach(id=>$('#'+id).addEventListener('input',rpmCalc));
+rpmCalc();
+function cutTables(){
+  let html='';
+  PROC_KEYS.forEach(pk=>{
+    const p=CUT.proc[pk];
+    html+=`<h4 style="font-size:14px;margin:14px 0 6px">${p.name} <span style="color:var(--txt3);font-weight:400;font-size:12.5px">· ${esc(p.feed)}</span></h4>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Material</th><th>HSS (m/min)</th><th>Metal duro (m/min)</th></tr></thead><tbody>`+
+      CUT.groups.map(g=>{const v=p.vc[g[0]];
+        const f=r=>r[0]===r[1]?`≈ ${r[0]}`:`${r[0]}–${r[1]}`;
+        return `<tr><td>${g[1]}</td><td class="mono">${f(v.hss)}</td><td class="mono">${f(v.mc)}</td></tr>`;}).join('')+
+      `</tbody></table></div>`;
+  });
+  $('#cutTables').innerHTML=html;
+}
+cutTables();
+
+/* ---------- Fórmulas ---------- */
+function renderForms(){
+  const q=($('#fFilter').value||'').toLowerCase();
+  const cats=[...new Set(DATA.formulas.map(f=>f.cat))];
+  let html='';
+  cats.forEach(cat=>{
+    const items=DATA.formulas.filter(f=>f.cat===cat && (`${f.n} ${f.f} ${f.v} ${f.cat}`.toLowerCase().includes(q)));
+    if(!items.length)return;
+    html+=`<h3 class="sec">${esc(cat)}</h3>`;
+    items.forEach(f=>{
+      html+=`<div class="panel" style="padding:14px 16px;margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:baseline">
+          <b>${esc(f.n)}</b><code style="font-size:16px;color:var(--accent)">${esc(f.f)}</code></div>
+        <p style="font-size:12.5px;color:var(--txt3);margin-top:6px">${esc(f.v)}${f.ex?' · ex.: '+esc(f.ex):''}</p>
+      </div>`;
+    });
+  });
+  $('#fList').innerHTML=html||'<div class="empty">Sem resultados.</div>';
+}
+$('#fFilter').addEventListener('input',renderForms); renderForms();
+
+/* ---------- Conversor ---------- */
+const convQ=$('#convQty');
+convQ.innerHTML=Object.keys(DATA.conv).map(k=>`<option>${k}</option>`).join('');
+function fillConvUnits(){
+  const q=convQ.value, us=Object.keys(DATA.conv[q].u);
+  $('#convFrom').innerHTML=us.map(u=>`<option>${u}</option>`).join('');
+  $('#convTo').innerHTML=us.map(u=>`<option>${u}</option>`).join('');
+  $('#convTo').selectedIndex=Math.min(1,us.length-1);
+  doConv();
+}
+function doConv(){
+  const q=convQ.value, u=DATA.conv[q].u;
+  const val=parseFloat($('#convIn').value);
+  if(isNaN(val)){$('#convOut').value='';return;}
+  const base=val*u[$('#convFrom').value];
+  const out=base/u[$('#convTo').value];
+  $('#convOut').value=parseFloat(out.toPrecision(8));
+}
+convQ.addEventListener('change',fillConvUnits);
+['convIn','convFrom','convTo'].forEach(id=>$('#'+id).addEventListener('input',doConv));
+fillConvUnits();
+
+/* ---------- Favoritos / Histórico ---------- */
+function renderFavs(){
+  const favs=Store.favs();
+  $('#favList').innerHTML=favs.length?favs.map(f=>`
+    <div class="hist-item">
+      <div><b class="mono">${esc(f.label)}</b> <span class="meta">· ${esc(f.type)}</span></div>
+      <div style="display:flex;gap:6px">
+        <button class="btn ghost" style="width:auto;padding:6px 12px" data-open='${esc(JSON.stringify(f))}'>Abrir</button>
+        <button class="fav-btn on" data-del="${esc(f.id)}">★</button>
+      </div>
+    </div>`).join(''):'<div class="empty">Sem favoritos. Guarda cálculos na calculadora com ★.</div>';
+}
+function renderHist(){
+  const h=Store.hist();
+  $('#histList').innerHTML=h.length?h.map(x=>`
+    <div class="hist-item">
+      <div><b class="mono">${esc(x.label)}</b> <span class="meta">· ${esc(x.detail||x.type)}</span></div>
+      <button class="btn ghost" style="width:auto;padding:6px 12px" data-open='${esc(JSON.stringify(x))}'>Abrir</button>
+    </div>`).join(''):'<div class="empty">Ainda sem consultas.</div>';
+}
+function openSaved(o){
+  if(o.page==='calc'&&o.data){
+    go('calc');
+    $('#cNom').value=o.data.dn;$('#cHoleL').value=o.data.hl;$('#cHoleG').value=o.data.hg;
+    $('#cShaftL').value=o.data.sl;$('#cShaftG').value=o.data.sg;runCalc();
+  } else if(o.page){ go(o.page); }
+}
+document.body.addEventListener('click',e=>{
+  const op=e.target.closest('[data-open]'); if(op){ openSaved(JSON.parse(op.dataset.open)); return; }
+  const del=e.target.closest('[data-del]'); if(del){ Store.delFav(del.dataset.del); renderFavs(); return; }
+});
+$('#histClear').onclick=()=>{Store.clearHist();renderHist();};
+
+/* ---------- Pesquisa global ---------- */
+function buildIndex(){
+  const idx=[];
+  DATA.normas.forEach(n=>idx.push({tag:'Norma',t:`${n.org} ${n.num}`,c:n.title,page:'normas',q:`${n.org}${n.num} ${n.title} ${n.app}`}));
+  DATA.gdt.forEach(g=>idx.push({tag:'GD&T',t:g.n,c:g.d,page:'gdt',q:`${g.n} ${g.d} ${g.c}`}));
+  DATA.materiais.forEach(m=>idx.push({tag:'Material',t:m.des,c:`${m.fam} · ${m.app}`,page:'materiais',q:`${m.des} ${m.fam} ${m.app} ${m.norma}`}));
+  DATA.processos.forEach(p=>idx.push({tag:'Processo',t:p.t,c:p.tol,page:'processos',q:`${p.t} ${p.obs}`}));
+  DATA.formulas.forEach(f=>idx.push({tag:'Fórmula',t:f.n,c:f.f,page:'formulas',q:`${f.n} ${f.f} ${f.cat}`}));
+  DATA.threads.forEach(t=>idx.push({tag:'Rosca',t:t.d,c:`passo ${t.p} · Aₛ ${t.As} mm²`,page:'elementos',q:`${t.d} rosca metrica`}));
+  DATA.categories.forEach(c=>idx.push({tag:'Secção',t:c.t,c:c.p,page:c.id,q:c.t}));
+  idx.push({tag:'Ferramenta',t:'Calculadora ISO 286',c:'Ajustamentos furo/veio',page:'calc',q:'iso 286 tolerancia ajustamento furo veio fit'});
+  CALCS.forEach(c=>idx.push({tag:'Calculadora',t:c.name,c:c.grp,page:'calcs',q:c.name+' '+c.grp+' '+c.note}));
+  GUIA.forEach(s=>s.rows.forEach(r=>idx.push({tag:'Guia QA',t:r[0],c:r[1],page:'guia',q:r[0]+' '+r[1]+' '+r[2]})));
+  Object.values(PERFIS).forEach(t=>t.rows.forEach(r=>idx.push({tag:'Perfil',t:r[0],c:`${r[3]} kg/m · Ix ${r[5]}`,page:'perfis',q:r[0]+' perfil '+t.nome})));
+  return idx;
+}
+const INDEX=buildIndex();
+const gs=$('#gsearch'), gsr=$('#gsres');
+gs.addEventListener('input',()=>{
+  const q=gs.value.trim().toLowerCase();
+  if(q.length<2){gsr.classList.remove('open');return;}
+  const res=INDEX.filter(x=>x.q.toLowerCase().includes(q)).slice(0,12);
+  gsr.innerHTML=res.length?res.map(x=>`<div class="r" data-page="${x.page}"><div class="tag">${x.tag}</div>
+    <div class="t">${esc(x.t)}</div><div class="c">${esc(x.c)}</div></div>`).join(''):'<div class="r"><div class="c">Sem resultados.</div></div>';
+  gsr.classList.add('open');
+});
+gsr.addEventListener('click',e=>{const r=e.target.closest('.r');if(r&&r.dataset.page){go(r.dataset.page);gs.value='';gsr.classList.remove('open');}});
+document.addEventListener('click',e=>{if(!e.target.closest('.search'))gsr.classList.remove('open');});
+gs.addEventListener('keydown',e=>{if(e.key==='Enter'){const f=gsr.querySelector('.r[data-page]');if(f){go(f.dataset.page);gs.value='';gsr.classList.remove('open');}}});
+
+/* ---------- Motor de Calculadoras ---------- */
+function calcFields(c){
+  return c.inputs.map(inp=>{
+    let field;
+    if(inp.type==='select') field=`<select data-cid="${inp.id}">`+inp.opts.map(o=>`<option value="${esc(o[0])}" ${o[0]===inp.def?'selected':''}>${esc(o[1])}</option>`).join('')+`</select>`;
+    else if(inp.type==='textarea') field=`<textarea data-cid="${inp.id}" rows="5" style="width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:10px;color:var(--txt);font-family:var(--mono);font-size:13px;resize:vertical">${esc(inp.def)}</textarea>`;
+    else field=`<input data-cid="${inp.id}" type="number" value="${inp.def}" step="any">`;
+    return `<div class="field"><label>${esc(inp.label)}${inp.unit?' <span style="color:var(--txt3)">('+esc(inp.unit)+')</span>':''}</label>${field}</div>`;
+  }).join('');
+}
+function readCalc(c){
+  const v={};
+  c.inputs.forEach(inp=>{
+    const el=document.querySelector(`#calcForm [data-cid="${inp.id}"]`);
+    if(!el){v[inp.id]=inp.def;return;}
+    if(inp.type==='select'||inp.type==='textarea')v[inp.id]=el.value;
+    else{const n=parseFloat(el.value);v[inp.id]=isNaN(n)?0:n;}
+  });
+  return v;
+}
+function runCalcCompute(c){
+  const v=readCalc(c); let res;
+  try{res=c.compute(v);}catch(e){res={rows:[['Erro','verifica os valores']]};}
+  const verdict=res.verdict?`<div class="res-type ${res.verdict.cls}" style="margin-bottom:12px;display:inline-block">${esc(res.verdict.text)}</div>`:'';
+  const rows=res.rows.map(r=>`<div class="kv"><span class="k">${esc(String(r[0]))}</span><span class="v">${esc(String(r[1]))}</span></div>`).join('');
+  $('#calcOut').innerHTML=verdict+rows+(res.svg||'');
+}
+function openCalc(id){
+  const c=CALCS.find(x=>x.id===id); if(!c)return;
+  $('#calcHub').style.display='none';
+  const det=$('#calcDetail'); det.style.display='block';
+  det.innerHTML=`
+    <button class="btn ghost" style="width:auto;margin-bottom:14px" id="calcBack">← Calculadoras</button>
+    <h3 class="sec" style="margin-top:0">${esc(c.name)}</h3>
+    <div class="calc-grid">
+      <div class="panel" id="calcForm">${calcFields(c)}</div>
+      <div class="result-box"><div class="res-head"><div class="ft" style="font-size:16px">Resultado</div></div><div id="calcOut"></div>
+        <div class="note" style="margin-top:14px;margin-bottom:0">${esc(c.note)}</div></div>
+    </div>`;
+  $('#calcBack').onclick=showHub;
+  const form=$('#calcForm');
+  form.addEventListener('input',()=>runCalcCompute(c));
+  form.addEventListener('change',()=>runCalcCompute(c));
+  // selects com presets preenchem outros campos (editáveis depois)
+  c.inputs.filter(i=>i.presets).forEach(i=>{
+    const sel=form.querySelector(`[data-cid="${i.id}"]`); if(!sel)return;
+    sel.addEventListener('change',()=>{const p=i.presets[sel.value]; if(p){for(const k in p){const t=form.querySelector(`[data-cid="${k}"]`); if(t)t.value=p[k];}} runCalcCompute(c);});
+  });
+  runCalcCompute(c); window.scrollTo(0,0);
+}
+const GROUP_COLORS={'Metrologia':'#22d3ee','Dimensionamento':'#34d399','Maquinagem':'#fb7185','Transmissão':'#a78bfa','Material e geometria':'#f59e0b','Impressão 3D':'#22d3ee'};
+function showHub(){
+  $('#calcDetail').style.display='none';
+  const hub=$('#calcHub'); hub.style.display='block';
+  const grps=[...new Set(CALCS.map(c=>c.grp))];
+  hub.innerHTML=grps.map(g=>{const col=GROUP_COLORS[g]||'#3b9eff';
+    return `<h3 class="sec" style="border-left-color:${col}">${esc(g)}</h3><div class="grid">`+
+    CALCS.filter(c=>c.grp===g).map(c=>`<div class="card" style="--cc:${col}" data-calc="${c.id}"><h4>${esc(c.name)}</h4><p>${esc(c.note.split('.')[0])}.</p></div>`).join('')+
+    `</div>`;}).join('');
+}
+$('#calcHub').addEventListener('click',e=>{const c=e.target.closest('[data-calc]');if(c)openCalc(c.dataset.calc);});
+showHub();
+
+/* ---------- Autoteste (validação ISO 286) ---------- */
+const REF=[
+ {d:'Furo Ø25 H7', calc:()=>ISO.deviations('hole','H',25,'7'), exp:{ES:21,EI:0}},
+ {d:'Furo Ø40 H7', calc:()=>ISO.deviations('hole','H',40,'7'), exp:{ES:25,EI:0}},
+ {d:'Furo Ø100 H8',calc:()=>ISO.deviations('hole','H',100,'8'),exp:{ES:54,EI:0}},
+ {d:'Veio Ø25 g6', calc:()=>ISO.deviations('shaft','g',25,'6'),exp:{es:-7,ei:-20}},
+ {d:'Veio Ø40 g6', calc:()=>ISO.deviations('shaft','g',40,'6'),exp:{es:-9,ei:-25}},
+ {d:'Veio Ø25 h6', calc:()=>ISO.deviations('shaft','h',25,'6'),exp:{es:0,ei:-13}},
+ {d:'Veio Ø40 k6', calc:()=>ISO.deviations('shaft','k',40,'6'),exp:{es:18,ei:2}},
+ {d:'Veio Ø50 m6', calc:()=>ISO.deviations('shaft','m',50,'6'),exp:{es:25,ei:9}},
+ {d:'Veio Ø25 p6', calc:()=>ISO.deviations('shaft','p',25,'6'),exp:{es:35,ei:22},tol:5}
+];
+function runTests(){
+  let html='',pass=0,warn=0,fail=0;
+  REF.forEach(t=>{
+    const r=t.calc(),tol=t.tol||0; let bad=false,wn=false; const parts=[];
+    for(const k in t.exp){
+      const got=Math.round(r[k]),exp=t.exp[k],diff=Math.abs(got-exp);
+      if(diff>tol)bad=true; else if(diff>0)wn=true;
+      parts.push(`${k}=${got>0?'+':''}${got} (ref ${exp>0?'+':''}${exp})`);
+    }
+    const s=bad?'fail':wn?'warn':'pass';
+    if(s==='pass')pass++;else if(s==='warn')warn++;else fail++;
+    const bdg=s==='pass'?'<span class="badge b-of">✓</span>':s==='warn'?'<span class="badge b-ind">≈</span>':'<span class="badge b-nc">✗</span>';
+    html+=`<div class="kv"><span class="k">${bdg} ${esc(t.d)}${t.tol?' <span style="color:var(--txt3);font-size:11px">(±'+t.tol+' tabela)</span>':''}</span><span class="v" style="font-size:12px">${esc(parts.join(' · '))}</span></div>`;
+  });
+  $('#testOut').innerHTML=`<div class="note ${fail?'warn':'info'}" style="margin-top:0">${pass} exatos · ${warn} dentro da tolerância de tabela · ${fail} falhas</div>`+html;
+}
+$('#runTests').onclick=runTests;
+
+/* ---------- Exportar/importar favoritos ---------- */
+$('#favExport').onclick=async ()=>{
+  const data=JSON.stringify({app:'EngMec',favs:Store.favs()},null,2);
+  try{
+    const dl = (window.claude&&claude.use) ? await claude.use('downloads') : null;
+    if(dl){ await dl.save({filename:'engmec-favoritos.json',data}); return; }
+  }catch(e){}
+  // fallback para o ficheiro autónomo num navegador normal
+  const blob=new Blob([data],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='engmec-favoritos.json';a.click();URL.revokeObjectURL(a.href);
+};
+$('#favImport').onclick=()=>$('#favFile').click();
+$('#favFile').onchange=(e)=>{
+  const f=e.target.files[0]; if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{ try{const o=JSON.parse(rd.result);
+    (o.favs||[]).forEach(x=>Store.addFav(x)); renderFavs();
+  }catch(err){ alert('Ficheiro inválido.'); } };
+  rd.readAsText(f); e.target.value='';
+};
+
+/* ---------- Atalho de pesquisa "/" ---------- */
+document.addEventListener('keydown',e=>{
+  if(e.key==='/' && !/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)){
+    e.preventDefault(); $('#gsearch').focus();
+  }
+});
+
+/* init */
+runCalc();
+
+/* PWA — regista o service worker (só funciona quando alojado em http/https) */
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
